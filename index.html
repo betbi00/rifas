@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gran rifa · Juntos es Navidad</title>
+<meta name="description" content="Registro de boletos y sorteo de la gran rifa de Juntos es Navidad.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060b18">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Pinyon+Script&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --night:#060b18; --night-2:#0a1226; --panel:#0e1832; --panel-2:#132147; --line:#24365f;
+  --gold:#E2BE62; --gold-hi:#F6E2A0; --gold-lo:#A67A2E; --gold-soft:#C9B27A;
+  --cream:#F4EBD6; --muted:#AEB8CF; --danger:#FFAA96; --ok:#A8E6BE;
+  --gold-grad:linear-gradient(180deg,#F8E7A8 0%,#E6C46A 40%,#B8873A 70%,#EED38A 100%);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --display:"Playfair Display",Didot,"Bodoni 72",Georgia,serif;
+  --num:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
+  --script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+  --stars:
+    radial-gradient(1.3px 1.3px at 12% 18%,#fff 50%,transparent 55%),
+    radial-gradient(1px 1px at 68% 8%,#fff 50%,transparent 55%),
+    radial-gradient(1.6px 1.6px at 38% 62%,#fff 50%,transparent 55%),
+    radial-gradient(1px 1px at 86% 44%,#fff 50%,transparent 55%),
+    radial-gradient(1.2px 1.2px at 24% 88%,#fff 50%,transparent 55%),
+    radial-gradient(1px 1px at 55% 34%,#fff 50%,transparent 55%),
+    radial-gradient(1.4px 1.4px at 93% 82%,#fff 50%,transparent 55%);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--night);overflow-x:hidden;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--night);color:var(--cream);font:17px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- cielo estrellado como el flyer ---------- */
+.sky,.st-sky{position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 55% 45% at 88% 78%,rgba(80,110,170,.38),transparent 70%),
+  radial-gradient(ellipse 40% 35% at 100% 38%,rgba(62,90,148,.26),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 0% 100%,rgba(40,60,110,.22),transparent 70%),
+  var(--night)}
+.sky{z-index:-1}
+.sky::before,.st-sky::before{content:"";position:absolute;inset:0;background-image:var(--stars);background-size:190px 230px;opacity:.5}
+.sky::after,.st-sky::after{content:"";position:absolute;inset:0;background-image:var(--stars);background-size:330px 290px;background-position:60px 90px;opacity:.35}
+
+.gold{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:block;width:118px;height:28px;margin:0 auto;background:var(--gold-grad);-webkit-mask:url(img/porgracia.png) center/contain no-repeat;mask:url(img/porgracia.png) center/contain no-repeat}
+
+/* ---------- portada ---------- */
+.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(36px + env(safe-area-inset-bottom,0px))}
+.hero{position:relative;text-align:center;padding-bottom:6px}
+.hero::before{content:"";position:absolute;left:50%;top:40px;width:min(620px,100vw);height:340px;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(226,190,98,.22) 0deg .5deg,transparent .5deg 5deg);
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 45%,#000 20%,transparent 70%);mask:radial-gradient(ellipse 50% 50% at 50% 45%,#000 20%,transparent 70%)}
+.tagline{margin:14px 0 0;font-weight:600;font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;color:var(--gold-soft);padding-left:.42em}
+.brand{margin:0;font-weight:400;line-height:1}
+.brand .b1{display:block;font-family:var(--display);font-weight:900;font-size:clamp(3.6rem,19vw,5.4rem);letter-spacing:-.01em;line-height:.95}
+.brand .b2{display:block;margin-top:-.08em;font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,6.4vw,1.85rem);letter-spacing:.12em;text-transform:uppercase}
+.brand .b2 .script{font-family:var(--script);font-weight:400;text-transform:none;letter-spacing:0;font-size:1.75em;line-height:.8;padding:0 .22em 0 .1em}
+.when{margin:12px 0 0;font-size:1.05rem;color:var(--cream)}
+.when b{font-family:var(--display);font-weight:400;font-size:1.25em}
+.demo{display:inline-block;margin:14px 0 0;border:1px solid rgba(226,190,98,.5);color:var(--gold-hi);border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:600}
+
+/* ---------- números ---------- */
+.stats{margin:22px 0 0;background:linear-gradient(180deg,rgba(20,33,71,.85),rgba(14,24,50,.85));border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end}
+.stat .big{margin:0;font-family:var(--num);font-weight:400;font-size:2.7rem;line-height:1}
+.stat .lbl{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.stat.r{text-align:right}
+.bar{grid-column:1/-1;margin-top:10px;height:10px;border-radius:999px;background:rgba(226,190,98,.14);overflow:hidden}
+.fill{height:100%;width:0;border-radius:999px;background:var(--gold-grad);transition:width .7s ease}
+
+/* ---------- pestañas ---------- */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px 0 0;padding:5px;background:rgba(14,24,50,.9);border:1px solid var(--line);border-radius:999px;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:5;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{border:0;background:transparent;border-radius:999px;min-height:44px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--gold-grad);color:#1a1405}
+.panel{margin-top:18px}
+.card{background:linear-gradient(180deg,rgba(19,33,71,.92),rgba(12,21,45,.92));border:1px solid var(--line);border-radius:22px;padding:20px 18px}
+h2{margin:0 0 14px;font-family:var(--display);font-weight:700;font-size:1.6rem;line-height:1.1}
+h3{margin:22px 0 8px;font-family:var(--display);font-weight:700;font-size:1.2rem}
+p{margin:0 0 10px}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+
+/* ---------- formulario ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:5px}
+.field input,.search input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:rgba(6,11,24,.75);color:var(--cream);font-size:1.05rem}
+.field input::placeholder,.search input::placeholder{color:#7d88a3}
+.field input:focus,.search input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(226,190,98,.25)}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.msg{min-height:1.3em;margin:0 0 10px;font-weight:600;color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.msg.info{color:var(--muted);font-weight:400}
+
+/* ---------- botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1.5px solid rgba(226,190,98,.6);background:transparent;color:var(--gold-hi);border-radius:999px;padding:10px 22px;font-weight:600;font-size:1.02rem;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:rgba(226,190,98,.1)}
+.btn.primary{border:0;background:var(--gold-grad);color:#1a1405;font-weight:700;box-shadow:0 8px 24px rgba(226,190,98,.22)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:8px 16px;font-size:.95rem}
+.btn.quiet{border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.actions.col{flex-direction:column;align-items:stretch}
+
+/* ---------- lista de boletos ---------- */
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:16px;background:rgba(14,24,50,.85);text-align:left;cursor:pointer}
+.row:hover{border-color:rgba(226,190,98,.55)}
+.pill{min-width:62px;text-align:center;border-radius:11px;padding:6px 8px;background:rgba(226,190,98,.12);font-family:var(--num);font-size:1.3rem;line-height:1.1;color:var(--gold-hi)}
+.row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tl{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.row .star{display:block;font-size:.78rem;color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.empty{color:var(--muted);text-align:center;padding:18px 8px}
+.winners{margin:0;padding-left:1.4em}
+.winners li{margin:6px 0}
+.winners b{font-family:var(--num);font-weight:400;color:var(--gold-hi);font-size:1.15em}
+.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:.88rem}
+.foot .btn.quiet{min-height:44px;padding:6px 10px;font-size:.88rem}
+
+/* ---------- el boleto ---------- */
+.ticket{--cut:76%;position:relative;width:18em;height:28.8em;flex:none;border-radius:1.1em;color:var(--cream);font-family:var(--serif);text-align:center;overflow:hidden;line-height:1.2;
+  background:
+    radial-gradient(ellipse 85% 40% at 78% 12%,rgba(92,126,196,.5),transparent 70%),
+    radial-gradient(ellipse 70% 35% at 8% 62%,rgba(52,78,136,.4),transparent 70%),
+    linear-gradient(172deg,#122046 0%,#0b1430 55%,#070d1e 100%);
+  -webkit-mask:radial-gradient(circle 1.05em at 0 var(--cut),#0000 96%,#000 100%) left/51% 100% no-repeat,radial-gradient(circle 1.05em at 100% var(--cut),#0000 96%,#000 100%) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 1.05em at 0 var(--cut),#0000 96%,#000 100%) left/51% 100% no-repeat,radial-gradient(circle 1.05em at 100% var(--cut),#0000 96%,#000 100%) right/51% 100% no-repeat}
+.ticket::before{content:"";position:absolute;inset:0;background-image:var(--stars);background-size:6em 7.5em;opacity:.45;pointer-events:none}
+.ticket::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .1em rgba(226,190,98,.6);pointer-events:none}
+.tk-rays{position:absolute;left:50%;top:6.2em;width:30em;height:16em;transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(226,190,98,.2) 0deg .6deg,transparent .6deg 6deg);
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 15%,transparent 68%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 15%,transparent 68%)}
+.tk-top{position:relative;padding:1.25em 1.1em 0}
+.tk-logo{display:block;width:6.4em;height:1.4em;margin:0 auto;background:var(--gold-grad);-webkit-mask:url(img/porgracia.png) center/contain no-repeat;mask:url(img/porgracia.png) center/contain no-repeat}
+.tk-kicker{margin:.65em 0 0;font-weight:600;font-size:.58em;letter-spacing:.45em;text-transform:uppercase;color:var(--gold-soft);padding-left:.45em}
+.tk-title{margin:.08em 0 0;font-family:var(--display);font-weight:900;font-size:3.5em;line-height:.95;letter-spacing:-.01em}
+.tk-sub{margin:-.12em 0 0;font-family:var(--display);font-weight:700;font-size:.95em;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.tk-sub .script{font-family:var(--script);font-weight:400;font-size:2.05em;letter-spacing:0;text-transform:none;line-height:.9;padding:0 .2em 0 .08em}
+.tk-lbl{margin:.9em 0 0;font-weight:600;font-size:.52em;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-soft);padding-left:.34em}
+.tk-num{margin:.02em 0 0;font-family:var(--num);font-weight:400;font-size:4.5em;line-height:.95;font-variant-numeric:lining-nums}
+.tk-name{margin:.35em 0 0;font-weight:600;font-size:1.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-name.m{font-size:.95em}.tk-name.s{font-size:.8em}
+.tk-tel{margin:.2em 0 0;font-size:.66em;color:var(--muted);min-height:1.2em}
+.tk-row{display:grid;grid-template-columns:1.25fr 1fr .8fr;margin:.8em .2em 0;padding-top:.6em;border-top:.06em solid rgba(226,190,98,.4)}
+.tk-row span{display:block;font-size:.46em;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-soft);font-weight:600}
+.tk-row b{display:block;margin-top:.3em;font-size:.72em;font-weight:600;line-height:1.15;padding:0 .2em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk-stub{position:absolute;left:0;right:0;top:var(--cut);bottom:0;padding-top:1.05em}
+.tk-stub::before{content:"";position:absolute;left:1.35em;right:1.35em;top:0;border-top:.1em dashed rgba(226,190,98,.5)}
+.tk-bars{width:13.5em;height:3.5em;margin:0 auto}
+.tk-code{margin:.75em 0 0;font-size:.56em;letter-spacing:.5em;color:var(--gold-soft);font-weight:600;padding-left:.5em}
+.tk-dim{position:absolute;inset:0;background:#050912;opacity:0;pointer-events:none}
+.holder{display:flex;justify-content:center;font-size:clamp(14px,4.6vw,19px);margin:4px 0 18px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+
+/* ---------- diálogos ---------- */
+dialog.box{border:1px solid var(--line);border-radius:26px;padding:0;width:min(92vw,440px);max-height:92vh;background:linear-gradient(180deg,#132147,#0b1430);color:var(--cream);overflow:auto}
+dialog.box::backdrop{background:rgba(3,6,14,.78)}
+.dbody{padding:24px 20px 22px}
+.dbody h2{text-align:center}
+.ok-tag{text-align:center;font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0 0 12px}
+
+/* ---------- pantalla del sorteo ---------- */
+dialog.stage{max-width:none;max-height:none;width:100%;height:100%;margin:0;padding:0;border:0;background:var(--night);color:var(--cream);overflow:hidden}
+dialog.stage[open]{display:flex;flex-direction:column}
+dialog.stage::backdrop{background:var(--night)}
+.st-sky{position:absolute}
+.st-head{position:relative;z-index:2;text-align:center;padding:calc(clamp(12px,3vh,34px) + env(safe-area-inset-top,0px)) 16px 0}
+.st-head .logo{width:clamp(100px,13vh,150px);height:clamp(24px,3.2vh,36px)}
+.st-head .tagline{margin-top:clamp(6px,1.4vh,14px);font-size:clamp(.7rem,1.6vh,1rem)}
+.st-head .brand .b1{font-size:clamp(2.6rem,9vh,6.4rem)}
+.st-head .brand .b2{font-size:clamp(1rem,3vh,2.2rem)}
+.st-prize{margin:clamp(4px,1vh,10px) 0 0;font-size:clamp(1rem,2.4vh,1.5rem)}
+.st-prize b{font-family:var(--display);font-weight:700}
+.reel{--cw:clamp(118px,min(15vw,26vh),300px);position:relative;flex:1;min-height:calc(var(--cw)*1.75);perspective:calc(var(--cw)*7.5);z-index:1}
+.reel-in{position:absolute;left:50%;top:50%;transform-style:preserve-3d;z-index:2}
+.slot{position:absolute;left:0;top:0;font-size:calc(var(--cw) / 18);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.slot .ticket{transition:box-shadow .3s}
+.slot.hit .ticket::after{box-shadow:inset 0 0 0 .16em var(--gold-hi),inset 0 0 2.4em rgba(246,226,160,.45)}
+.beam{position:absolute;left:50%;top:50%;width:3px;height:calc(var(--cw)*2.15);transform:translate(-50%,-50%);z-index:1;pointer-events:none;border-radius:3px;
+  background:linear-gradient(transparent,var(--gold-hi) 18%,#fff 50%,var(--gold-hi) 82%,transparent);
+  box-shadow:0 0 16px 3px rgba(246,226,160,.6),0 0 70px 22px rgba(226,190,98,.22)}
+.glow{position:absolute;left:50%;top:50%;width:calc(var(--cw)*3.2);height:calc(var(--cw)*2.2);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(226,190,98,.24),transparent);z-index:0;pointer-events:none}
+.st-foot{position:relative;z-index:3;text-align:center;padding:0 16px calc(clamp(12px,3vh,30px) + env(safe-area-inset-bottom,0px))}
+.st-status{min-height:1.5em;margin:0 0 clamp(8px,1.6vh,16px);font-size:clamp(1rem,2.3vh,1.4rem);color:var(--cream)}
+.st-status.err{color:var(--danger)}
+.btn.huge{min-height:clamp(56px,8vh,84px);padding:0 clamp(34px,5vw,64px);font-size:clamp(1.3rem,3.2vh,2rem);font-family:var(--display);letter-spacing:.02em}
+.st-opts{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin-top:clamp(8px,1.6vh,16px);color:var(--muted);font-size:.95rem}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.rehearsal-tag{display:inline-block;margin-left:8px;border:1px solid var(--gold);border-radius:999px;padding:1px 10px;font-size:.8em;color:var(--gold-hi)}
+
+/* ganador */
+.win{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,22px);padding:16px;background:rgba(4,8,18,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .45s}
+.win.on{opacity:1}
+.win-rays{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;
+  background:repeating-conic-gradient(rgba(226,190,98,.16) 0deg 1.2deg,transparent 1.2deg 7deg);
+  -webkit-mask:radial-gradient(closest-side,#000 10%,transparent 62%);mask:radial-gradient(closest-side,#000 10%,transparent 62%);animation:spinRays 60s linear infinite}
+@keyframes spinRays{to{transform:rotate(360deg)}}
+.win-kicker{position:relative;margin:0;font-family:var(--display);font-weight:900;font-size:clamp(1.8rem,5.5vh,3.6rem);line-height:1;text-align:center}
+.win-name{position:relative;margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,5.2vh,3.4rem);line-height:1.1;text-align:center;max-width:92vw;overflow-wrap:anywhere}
+.win-ticket{position:relative;--bw:min(calc(54vh / 1.6),80vw,420px);font-size:calc(var(--bw) / 18);filter:drop-shadow(0 0 40px rgba(226,190,98,.35)) drop-shadow(0 30px 40px rgba(0,0,0,.6));transform-origin:0 0}
+.win .actions{position:relative}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+@media (prefers-reduced-motion:reduce){
+  .win-rays{animation:none}
+  .fill{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="logo" role="img" aria-label="Por Gracia"></span>
+    <p class="tagline">Gran rifa</p>
+    <h1 class="brand"><span class="b1 gold">Juntos</span> <span class="b2"><span class="gold">es</span> <span class="script gold">Navidad</span></span></h1>
+    <p class="when" id="when"></p>
+    <p class="demo" id="demoBadge" hidden>Modo de prueba · los datos se guardan solo en este dispositivo</p>
+  </header>
+
+  <section class="stats" aria-live="polite" aria-label="Resumen de ventas">
+    <div class="stat"><p class="big gold" id="soldNum">–</p><p class="lbl" id="soldLbl">boletos vendidos</p></div>
+    <div class="stat r" id="moneyBox" hidden><p class="big gold" id="moneyNum"></p><p class="lbl">recaudado</p></div>
+    <div class="bar" id="bar" hidden><div class="fill" id="fill"></div></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="t-vender" aria-controls="p-vender" aria-selected="true">Vender</button>
+    <button role="tab" id="t-boletos" aria-controls="p-boletos" aria-selected="false" tabindex="-1">Boletos</button>
+    <button role="tab" id="t-sorteo" aria-controls="p-sorteo" aria-selected="false" tabindex="-1">Sorteo</button>
+  </nav>
+
+  <main>
+    <!-- VENDER -->
+    <section class="panel" id="p-vender" role="tabpanel" aria-labelledby="t-vender">
+      <form class="card" id="sellForm" novalidate>
+        <h2>Registrar boleto</h2>
+        <div class="field">
+          <label for="fNombre">Nombre de quien compra</label>
+          <input id="fNombre" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Nombre y apellido" aria-describedby="sellMsg">
+        </div>
+        <div class="field">
+          <label for="fTel">Teléfono (WhatsApp)</label>
+          <input id="fTel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="10 dígitos" aria-describedby="sellMsg">
+        </div>
+        <div class="field">
+          <label for="fNum">Número de boleto <span class="hint">(opcional)</span></label>
+          <input id="fNum" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="5" placeholder="Automático" aria-describedby="numHint sellMsg">
+          <p class="hint" id="numHint">Déjalo vacío y se le da el siguiente número libre.</p>
+        </div>
+        <p class="msg" id="sellMsg" aria-live="assertive"></p>
+        <button class="btn primary block" id="sellBtn" type="submit">Registrar boleto</button>
+      </form>
+
+      <div id="sold" hidden>
+        <p class="ok-tag gold" id="soldTitle" tabindex="-1">¡Boleto registrado!</p>
+        <div class="holder" id="soldTicket"></div>
+        <div class="actions col">
+          <button class="btn primary" id="shareBtn" type="button">Compartir imagen del boleto</button>
+          <a class="btn" id="waBtn" target="_blank" rel="noopener">Mandarle mensaje por WhatsApp</a>
+          <button class="btn" id="againBtn" type="button">Otro boleto para la misma persona</button>
+          <button class="btn quiet" id="newBtn" type="button">Registrar a otra persona</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOLETOS -->
+    <section class="panel" id="p-boletos" role="tabpanel" aria-labelledby="t-boletos" hidden>
+      <div class="search">
+        <label class="sr" for="q">Buscar boleto</label>
+        <input id="q" type="search" placeholder="Buscar nombre, número o teléfono" autocomplete="off">
+        <button class="btn small" id="reloadBtn" type="button" aria-label="Actualizar la lista">↻</button>
+      </div>
+      <p class="msg" id="listMsg" aria-live="polite"></p>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <!-- SORTEO -->
+    <section class="panel" id="p-sorteo" role="tabpanel" aria-labelledby="t-sorteo" hidden>
+      <div class="card">
+        <h2>El gran sorteo</h2>
+        <p>Conecta la compu al proyector, abre la pantalla del sorteo y presiona <b>¡Sortear!</b> La hoja de Google elige al ganador al azar entre los boletos registrados y lo guarda en la pestaña «Sorteos».</p>
+        <p class="hint">¿Quieres probar antes del evento? En la pantalla del sorteo activa <b>Modo ensayo</b>: gira igual, pero no guarda nada.</p>
+        <div class="actions" style="margin-top:16px"><button class="btn primary block" id="openStage" type="button">Abrir pantalla del sorteo</button></div>
+        <h3>Ganadores</h3>
+        <ol class="winners" id="winners"></ol>
+        <p class="empty" id="noWinners">Todavía no hay ganadores.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p id="footInfo"></p>
+    <button class="btn quiet" id="forgetBtn" type="button" hidden>Cerrar sesión en este dispositivo</button>
+    <button class="btn quiet" id="resetDemo" type="button" hidden>Borrar datos de prueba</button>
+  </footer>
+</div>
+
+<!-- clave -->
+<dialog class="box" id="keyDlg" aria-labelledby="keyTitle">
+  <form class="dbody" id="keyForm" method="dialog" novalidate>
+    <h2 id="keyTitle">Clave de acceso</h2>
+    <p>Esta página es solo para el equipo que vende boletos. Escribe la clave; la encuentras en la pestaña <b>Ajustes</b> de la hoja de Google.</p>
+    <div class="field">
+      <label for="keyIn">Clave</label>
+      <input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+    </div>
+    <p class="msg" id="keyMsg" aria-live="assertive"></p>
+    <button class="btn primary block" id="keyBtn" type="submit">Entrar</button>
+  </form>
+</dialog>
+
+<!-- ver un boleto -->
+<dialog class="box" id="tkDlg" aria-label="Boleto">
+  <div class="dbody">
+    <div class="holder" id="tkView"></div>
+    <div class="actions col">
+      <button class="btn primary" id="tkShare" type="button">Compartir imagen del boleto</button>
+      <a class="btn" id="tkWa" target="_blank" rel="noopener">Mandarle mensaje por WhatsApp</a>
+      <button class="btn quiet" id="tkClose" type="button">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- pantalla del sorteo -->
+<dialog class="stage" id="stage" aria-labelledby="stTitle">
+  <div class="st-sky" aria-hidden="true"></div>
+  <header class="st-head">
+    <span class="logo" role="img" aria-label="Por Gracia"></span>
+    <p class="tagline">Gran rifa</p>
+    <h2 class="brand" id="stTitle"><span class="b1 gold">Juntos</span> <span class="b2"><span class="gold">es</span> <span class="script gold">Navidad</span></span></h2>
+    <p class="st-prize">Premio: <b class="gold" id="stPrize"></b></p>
+  </header>
+  <div class="reel" id="reel" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="beam"></div>
+    <div class="reel-in" id="reelIn"></div>
+  </div>
+  <div class="st-foot">
+    <p class="st-status" id="stStatus" aria-live="assertive"></p>
+    <button class="btn primary huge" id="drawBtn" type="button">¡Sortear!</button>
+    <div class="st-opts">
+      <label class="chk"><input type="checkbox" id="rehearsal"> Modo ensayo</label>
+      <label class="chk"><input type="checkbox" id="sound" checked> Sonido</label>
+      <button class="btn quiet" id="fsBtn" type="button">Pantalla completa</button>
+      <button class="btn quiet" id="exitStage" type="button">Salir</button>
+    </div>
+  </div>
+  <div class="win" id="win" hidden>
+    <div class="win-rays" aria-hidden="true"></div>
+    <p class="win-kicker gold" id="winTitle" tabindex="-1">¡Tenemos ganador!</p>
+    <div class="win-ticket" id="winTicket"></div>
+    <p class="win-name" id="winName"></p>
+    <div class="actions">
+      <button class="btn primary" id="againDraw" type="button">Sortear otro premio</button>
+      <button class="btn" id="closeWin" type="button">Volver</button>
+    </div>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</dialog>
+
+<template id="tkTpl">
+  <article class="ticket">
+    <div class="tk-rays"></div>
+    <div class="tk-top">
+      <span class="tk-logo"></span>
+      <p class="tk-kicker">Gran rifa</p>
+      <p class="tk-title gold">Juntos</p>
+      <p class="tk-sub"><span class="gold">es</span> <span class="script gold">Navidad</span></p>
+      <p class="tk-lbl">Boleto Nº</p>
+      <p class="tk-num gold"></p>
+      <p class="tk-name"></p>
+      <p class="tk-tel"></p>
+      <div class="tk-row">
+        <div><span>Premio</span><b class="tk-prize"></b></div>
+        <div><span>Fecha</span><b class="tk-date"></b></div>
+        <div><span>Hora</span><b class="tk-time"></b></div>
+      </div>
+    </div>
+    <div class="tk-stub"><div class="tk-bars"></div><p class="tk-code"></p></div>
+    <div class="tk-dim"></div>
+  </article>
+</template>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= configuración ================= */
+  var C = Object.assign({
+    SCRIPT_URL: "", PREMIO: "", FECHA_TEXTO: "", FECHA_CORTA: "", HORA: "",
+    PRECIO_BOLETO: 0, BOLETOS_TOTALES: 0, DIGITOS: 3, PREFIJO: "PG", LADA: "52"
+  }, window.CONFIG || {});
+  C.SCRIPT_URL = String(C.SCRIPT_URL || "").trim();
+  C.BOLETOS_TOTALES = Math.max(0, parseInt(C.BOLETOS_TOTALES, 10) || 0);
+  C.PRECIO_BOLETO = Math.max(0, Number(C.PRECIO_BOLETO) || 0);
+  C.DIGITOS = Math.min(6, Math.max(1, parseInt(C.DIGITOS, 10) || 3));
+
+  var demo = !C.SCRIPT_URL;
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var K_CLAVE = "rifa-navidad-clave", K_DEMO = "rifa-navidad-demo";
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var boletos = [], sorteos = [], loaded = false;
+  var clave = store.get(K_CLAVE) || "";
+
+  /* ================= utilidades ================= */
+  function pad(n) { return String(n).padStart(C.DIGITOS, "0"); }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+  function maskTel(t) { var d = digits(t); return d.length > 4 ? "••• " + d.slice(-4) : d; }
+  function firstName(n) { return String(n || "").trim().split(/\s+/)[0] || ""; }
+  function fold(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function plural(n, a, b) { return n === 1 ? a : b; }
+  function money(n) { return "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function ganados() { var s = {}; sorteos.forEach(function (x) { s[x.numero] = true; }); return s; }
+
+  /* ================= errores ================= */
+  var ERR = {
+    clave: "La clave no es correcta. Revísala en la pestaña «Ajustes» de la hoja.",
+    sin_clave: "La hoja todavía no tiene clave. Ejecuta «configurar» en Apps Script.",
+    falta_nombre: "Escribe el nombre de quien compra.",
+    telefono: "Revisa el teléfono: escribe los 10 dígitos.",
+    numero_invalido: "Ese número de boleto no es válido.",
+    numero_ocupado: "Ese número ya está registrado.",
+    agotados: "Ya se registraron todos los boletos disponibles.",
+    sin_boletos: "Todavía no hay boletos registrados para sortear.",
+    todos_ganaron: "Todos los boletos ya ganaron. No quedan participantes.",
+    ocupado: "Hay mucha gente usando la hoja a la vez. Intenta otra vez.",
+    red: "No hay conexión a internet. Revisa tu señal e intenta otra vez.",
+    lento: "La hoja tardó demasiado en responder. Intenta otra vez.",
+    error_servidor: "La hoja tuvo un problema. Intenta otra vez en un momento."
+  };
+  function apiErr(code, data) { var e = new Error(code); e.code = code; e.data = data; return e; }
+  function errText(e) {
+    var d = e && e.data;
+    if (e && e.code === "numero_ocupado" && d && d.de) return "El boleto " + pad(d.numero) + " ya es de " + d.de + ".";
+    if (e && e.code === "numero_invalido" && C.BOLETOS_TOTALES) return "El número debe ir del 1 al " + C.BOLETOS_TOTALES + ".";
+    return ERR[e && e.code] || ERR.error_servidor;
+  }
+
+  /* ================= servidor (Apps Script) ================= */
+  function api(accion, datos) {
+    if (demo) return demoApi(accion, datos || {});
+    if (navigator.onLine === false) return Promise.reject(apiErr("red"));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+    var body = Object.assign({ accion: accion, clave: clave }, datos || {});
+    return fetch(C.SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // sin "preflight" de CORS
+      body: JSON.stringify(body),
+      signal: ctl ? ctl.signal : undefined
+    }).catch(function (e) {
+      throw apiErr(e && e.name === "AbortError" ? "lento" : "red");
+    }).then(function (r) {
+      return r.json().catch(function () { throw apiErr("error_servidor"); });
+    }).then(function (d) {
+      clearTimeout(timer);
+      if (d && Array.isArray(d.boletos)) boletos = d.boletos;
+      if (d && Array.isArray(d.sorteos)) sorteos = d.sorteos;
+      if (!d || !d.ok) throw apiErr((d && d.error) || "error_servidor", d);
+      return d;
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  /* ---- modo de prueba: misma lógica que el Apps Script, guardada en este navegador ---- */
+  var MUESTRA = ["Ana López", "Carlos Méndez", "Lupita Hernández", "Daniel Ruiz", "Mariana Torres", "José Luis Pérez",
+    "Sofía Ramírez", "Miguel Ángel Cruz", "Fernanda Castillo", "Ricardo Flores", "Valeria Ortiz", "Jorge Sánchez",
+    "Paola Jiménez", "Andrés Morales", "Elena Vargas", "Samuel Reyes"];
+  function demoState() {
+    try {
+      var s = JSON.parse(store.get(K_DEMO) || "null");
+      if (s && Array.isArray(s.boletos) && Array.isArray(s.sorteos)) return s;
+    } catch (e) {}
+    var now = Date.now();
+    return {
+      boletos: MUESTRA.map(function (n, i) {
+        return { numero: i + 1, nombre: n, telefono: "55" + String(30000000 + i * 4111973 % 69999999).padStart(8, "0"),
+          fecha: new Date(now - (MUESTRA.length - i) * 3600e3).toISOString(), id: "" };
+      }),
+      sorteos: []
+    };
+  }
+  function demoApi(accion, d) {
+    return new Promise(function (r) { setTimeout(r, 500); }).then(function () {
+      var s = demoState();
+      function save() { store.set(K_DEMO, JSON.stringify(s)); boletos = s.boletos; sorteos = s.sorteos; }
+      if (accion === "lista") { save(); return { ok: true }; }
+      if (accion === "registrar") {
+        if (d.id) { var ya = s.boletos.filter(function (b) { return b.id === d.id; })[0]; if (ya) { save(); return { ok: true, boleto: ya }; } }
+        var v = validar(d, s.boletos);
+        if (v.error) { save(); throw apiErr(v.error, v); }
+        s.boletos.push(v.boleto); save();
+        return { ok: true, boleto: v.boleto };
+      }
+      if (accion === "sortear") {
+        var g = elegir(s.boletos, s.sorteos);
+        if (g.error) { save(); throw apiErr(g.error); }
+        var w = { numero: g.numero, nombre: g.nombre, telefono: g.telefono, fecha: new Date().toISOString() };
+        s.sorteos.push(w); save();
+        return { ok: true, ganador: w };
+      }
+      throw apiErr("error_servidor");
+    });
+  }
+  function validar(d, lista) {
+    var nombre = String(d.nombre || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (nombre.length < 2) return { error: "falta_nombre" };
+    var tel = digits(d.telefono);
+    if (tel.length < 8 || tel.length > 15) return { error: "telefono" };
+    var max = Math.max(0, parseInt(d.max, 10) || 0), usados = {};
+    lista.forEach(function (b) { usados[b.numero] = b; });
+    var num, pedido = digits(d.numero);
+    if (pedido) {
+      num = parseInt(pedido, 10);
+      if (!(num >= 1) || (max && num > max)) return { error: "numero_invalido", max: max };
+      if (usados[num]) return { error: "numero_ocupado", numero: num, de: usados[num].nombre };
+    } else {
+      num = 1; while (usados[num]) num++;
+      if (max && num > max) return { error: "agotados" };
+    }
+    return { boleto: { numero: num, nombre: nombre, telefono: tel, fecha: new Date().toISOString(), id: d.id || "" } };
+  }
+  function elegir(lista, ya) {
+    if (!lista.length) return { error: "sin_boletos" };
+    var g = {}; ya.forEach(function (x) { g[x.numero] = true; });
+    var libres = lista.filter(function (b) { return !g[b.numero]; });
+    if (!libres.length) return { error: "todos_ganaron" };
+    return libres[Math.floor(Math.random() * libres.length)];
+  }
+  function siguienteLibre() {
+    var u = {}; boletos.forEach(function (b) { u[b.numero] = true; });
+    var n = 1; while (u[n]) n++;
+    return (C.BOLETOS_TOTALES && n > C.BOLETOS_TOTALES) ? 0 : n;
+  }
+
+  /* ================= el boleto (HTML) ================= */
+  var barCache = {};
+  function rng(seed) { // números "al azar" pero siempre iguales para el mismo boleto
+    var a = (seed * 2654435761) >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function bars(n) { // [inicio, ancho] en fracciones de 0 a 1
+    if (barCache[n]) return barCache[n];
+    var r = rng(n + 7), list = [], x = 0, parts = [];
+    while (x < 64) { var w = 1 + Math.floor(r() * 3), gap = 1 + Math.floor(r() * 2.4); parts.push([x, w]); x += w + gap; }
+    parts.forEach(function (p) { list.push([p[0] / x, p[1] / x]); });
+    return (barCache[n] = list);
+  }
+  function barsCss(n) {
+    var stops = [];
+    bars(n).forEach(function (b) {
+      var s = (b[0] * 100).toFixed(2), e = ((b[0] + b[1]) * 100).toFixed(2);
+      stops.push("transparent " + s + "%", "#EAD49A " + s + "%", "#EAD49A " + e + "%", "transparent " + e + "%");
+    });
+    return "linear-gradient(90deg," + stops.join(",") + ")";
+  }
+  function ticketEl(b) {
+    var t = $("tkTpl").content.firstElementChild.cloneNode(true);
+    t.querySelector(".tk-prize").textContent = C.PREMIO || "Sorpresa";
+    t.querySelector(".tk-date").textContent = C.FECHA_CORTA || "—";
+    t.querySelector(".tk-time").textContent = C.HORA || "—";
+    if (b) fillTicket(t, b);
+    return t;
+  }
+  function fillTicket(t, b) {
+    t.querySelector(".tk-num").textContent = pad(b.numero);
+    var nm = t.querySelector(".tk-name");
+    nm.textContent = b.nombre;
+    nm.className = "tk-name" + (b.nombre.length > 26 ? " s" : b.nombre.length > 19 ? " m" : "");
+    t.querySelector(".tk-tel").textContent = b.telefono ? "Tel. " + maskTel(b.telefono) : "";
+    t.querySelector(".tk-bars").style.backgroundImage = barsCss(b.numero);
+    t.querySelector(".tk-code").textContent = (C.PREFIJO ? C.PREFIJO + "-" : "") + pad(b.numero);
+    t.setAttribute("aria-label", "Boleto " + pad(b.numero) + " a nombre de " + b.nombre);
+  }
+
+  /* ================= el boleto (imagen PNG para compartir) ================= */
+  var logoImg = null;
+  function loadLogo() {
+    if (logoImg) return logoImg;
+    logoImg = new Promise(function (res) {
+      var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = "img/porgracia.png";
+    });
+    return logoImg;
+  }
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('900 100px "Playfair Display"'), document.fonts.load('400 100px "Playfair Display"'),
+      document.fonts.load('700 100px "Playfair Display"'), document.fonts.load('100px "Pinyon Script"'),
+      document.fonts.load('600 40px "Fraunces"'), document.fonts.load('400 100px "Bodoni Moda"')
+    ]).catch(function () {});
+  }
+  function goldFill(c, y0, y1) {
+    var g = c.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, "#F8E7A8"); g.addColorStop(.4, "#E6C46A"); g.addColorStop(.7, "#B8873A"); g.addColorStop(1, "#EED38A");
+    return g;
+  }
+  function spaced(c, text, cx, y, sp) {
+    var ch = Array.from(text), w = ch.map(function (x) { return c.measureText(x).width; });
+    var total = w.reduce(function (a, b) { return a + b; }, 0) + sp * (ch.length - 1), x = cx - total / 2;
+    c.textAlign = "left";
+    ch.forEach(function (x2, i) { c.fillText(x2, x, y); x += w[i] + sp; });
+    c.textAlign = "center";
+  }
+  function fit(c, text, font, size, max) {
+    var s = size; c.font = font.replace("#", s);
+    while (s > size * .6 && c.measureText(text).width > max) { s -= 2; c.font = font.replace("#", s); }
+    if (c.measureText(text).width <= max) return text;
+    var t = text; while (t.length > 1 && c.measureText(t + "…").width > max) t = t.slice(0, -1);
+    return t + "…";
+  }
+  function stars(c, w, h, seed, n, alpha) {
+    var r = rng(seed); c.fillStyle = "#fff";
+    for (var i = 0; i < n; i++) { c.globalAlpha = alpha * (.4 + r() * .6); c.beginPath(); c.arc(r() * w, r() * h, .6 + r() * 1.6, 0, 6.283); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function ticketBlob(b) {
+    return Promise.all([fontsReady(), loadLogo()]).then(function (res) {
+      var logo = res[1];
+      var W = 1080, H = 1660, TW = 900, TH = 1440, TX = 90, TY = 90, EM = 50, CUT = TH * .76;
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var x = cv.getContext("2d");
+      // fondo: cielo de noche
+      x.fillStyle = "#060b18"; x.fillRect(0, 0, W, H);
+      var neb = x.createRadialGradient(W * .9, H * .8, 0, W * .9, H * .8, W * .8);
+      neb.addColorStop(0, "rgba(80,110,170,.45)"); neb.addColorStop(1, "rgba(80,110,170,0)");
+      x.fillStyle = neb; x.fillRect(0, 0, W, H);
+      stars(x, W, H, 11, 220, .8);
+
+      // boleto en su propia capa (para recortar las muescas)
+      var t = document.createElement("canvas"); t.width = TW; t.height = TH;
+      var c = t.getContext("2d");
+      rr(c, 0, 0, TW, TH, 1.1 * EM); c.save(); c.clip();
+      var lg = c.createLinearGradient(0, 0, TW * .2, TH); lg.addColorStop(0, "#122046"); lg.addColorStop(.55, "#0b1430"); lg.addColorStop(1, "#070d1e");
+      c.fillStyle = lg; c.fillRect(0, 0, TW, TH);
+      [[.78, .12, .85, "rgba(92,126,196,.5)"], [.08, .62, .7, "rgba(52,78,136,.4)"]].forEach(function (g) {
+        var rg = c.createRadialGradient(TW * g[0], TH * g[1], 0, TW * g[0], TH * g[1], TW * g[2]);
+        rg.addColorStop(0, g[3]); rg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = rg; c.fillRect(0, 0, TW, TH);
+      });
+      stars(c, TW, TH, b.numero + 3, 90, .6);
+      // rayos dorados detrás del título
+      var cx0 = TW / 2, cy0 = 6.2 * EM;
+      for (var a = 0; a < 360; a += 6) {
+        var rad = a * Math.PI / 180, ex = cx0 + Math.cos(rad) * 13 * EM, ey = cy0 + Math.sin(rad) * 7 * EM;
+        var rgd = c.createLinearGradient(cx0, cy0, ex, ey); rgd.addColorStop(0, "rgba(226,190,98,.26)"); rgd.addColorStop(1, "rgba(226,190,98,0)");
+        c.strokeStyle = rgd; c.lineWidth = 3; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(ex, ey); c.stroke();
+      }
+      c.restore();
+      // borde
+      rr(c, 2.5, 2.5, TW - 5, TH - 5, 1.1 * EM - 2); c.strokeStyle = "rgba(226,190,98,.6)"; c.lineWidth = 5; c.stroke();
+      // línea punteada y muescas
+      c.setLineDash([14, 12]); c.strokeStyle = "rgba(226,190,98,.55)"; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(1.35 * EM, CUT); c.lineTo(TW - 1.35 * EM, CUT); c.stroke(); c.setLineDash([]);
+      c.globalCompositeOperation = "destination-out";
+      c.beginPath(); c.arc(0, CUT, 1.05 * EM, 0, 6.283); c.arc(TW, CUT, 1.05 * EM, 0, 6.283); c.fill();
+      c.globalCompositeOperation = "source-over";
+      c.strokeStyle = "rgba(226,190,98,.6)"; c.lineWidth = 5;
+      c.beginPath(); c.arc(0, CUT, 1.05 * EM, -Math.PI / 2, Math.PI / 2); c.stroke();
+      c.beginPath(); c.arc(TW, CUT, 1.05 * EM, Math.PI / 2, Math.PI * 1.5); c.stroke();
+
+      // textos
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      var y = 1.25 * EM;
+      if (logo) {
+        var lw = 6.4 * EM, lh = lw * logo.height / logo.width, lc = document.createElement("canvas");
+        lc.width = lw; lc.height = lh; var l = lc.getContext("2d");
+        l.drawImage(logo, 0, 0, lw, lh); l.globalCompositeOperation = "source-in"; l.fillStyle = goldFill(l, 0, lh); l.fillRect(0, 0, lw, lh);
+        c.drawImage(lc, (TW - lw) / 2, y); y += lh;
+      } else y += 1.4 * EM;
+      c.fillStyle = "#C9B27A"; c.font = '600 ' + (.58 * EM) + 'px Fraunces, Georgia, serif';
+      y += 1.25 * EM; spaced(c, "GRAN RIFA", TW / 2, y, .26 * EM);
+      c.font = '900 ' + (3.5 * EM) + 'px "Playfair Display", Georgia, serif';
+      y += 3.05 * EM; c.fillStyle = goldFill(c, y - 2.6 * EM, y); c.fillText("Juntos", TW / 2, y);
+      // "ES Navidad"
+      y += 1.55 * EM;
+      c.font = '700 ' + (.95 * EM) + 'px "Playfair Display", Georgia, serif';
+      var esW = c.measureText("ES").width + .14 * EM;
+      c.font = (1.95 * EM) + 'px "Pinyon Script", cursive';
+      var navW = c.measureText("Navidad").width, gap = .4 * EM, sx = TW / 2 - (esW + gap + navW) / 2;
+      c.textAlign = "left";
+      c.fillStyle = goldFill(c, y - 1.6 * EM, y + .3 * EM); c.fillText("Navidad", sx + esW + gap, y);
+      c.font = '700 ' + (.95 * EM) + 'px "Playfair Display", Georgia, serif';
+      c.fillStyle = goldFill(c, y - .8 * EM, y); spaced(c, "ES", sx + esW / 2, y, .14 * EM);
+      c.textAlign = "center";
+      // número
+      c.fillStyle = "#C9B27A"; c.font = '600 ' + (.52 * EM) + 'px Fraunces, Georgia, serif';
+      y += 1.3 * EM; spaced(c, "BOLETO Nº", TW / 2, y, .18 * EM);
+      c.font = '400 ' + (4.5 * EM) + 'px "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif';
+      y += 3.85 * EM; c.fillStyle = goldFill(c, y - 3.3 * EM, y); c.fillText(pad(b.numero), TW / 2, y);
+      // nombre y teléfono
+      y += 1.45 * EM; c.fillStyle = "#F4EBD6";
+      var nm = fit(c, b.nombre, '600 #px Fraunces, Georgia, serif', Math.round(1.12 * EM), TW - 2.6 * EM);
+      c.fillText(nm, TW / 2, y);
+      if (b.telefono) { y += .95 * EM; c.fillStyle = "#AEB8CF"; c.font = (.66 * EM) + 'px Fraunces, Georgia, serif'; c.fillText("Tel. " + maskTel(b.telefono), TW / 2, y); }
+      else y += .95 * EM;
+      // premio / fecha / hora
+      y += .75 * EM; c.strokeStyle = "rgba(226,190,98,.45)"; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(1.3 * EM, y); c.lineTo(TW - 1.3 * EM, y); c.stroke();
+      var cols = [[C.PREMIO || "Sorpresa", "PREMIO", .26], [C.FECHA_CORTA || "—", "FECHA", .58], [C.HORA || "—", "HORA", .84]];
+      cols.forEach(function (k) {
+        c.fillStyle = "#C9B27A"; c.font = '600 ' + (.46 * EM) + 'px Fraunces, Georgia, serif';
+        spaced(c, k[1], TW * k[2], y + .95 * EM, .11 * EM);
+        c.fillStyle = "#F4EBD6";
+        c.fillText(fit(c, k[0], '600 #px Fraunces, Georgia, serif', Math.round(.72 * EM), TW * .3), TW * k[2], y + 1.95 * EM);
+      });
+      // código de barras
+      var bw = 13.5 * EM, bh = 3.5 * EM, bx = (TW - bw) / 2, by = CUT + 1.05 * EM;
+      c.fillStyle = "#EAD49A";
+      bars(b.numero).forEach(function (p) { c.fillRect(bx + p[0] * bw, by, p[1] * bw, bh); });
+      c.fillStyle = "#C9B27A"; c.font = '600 ' + (.56 * EM) + 'px Fraunces, Georgia, serif';
+      spaced(c, (C.PREFIJO ? C.PREFIJO + "-" : "") + pad(b.numero), TW / 2, by + bh + 1.05 * EM, .28 * EM);
+
+      // pegar el boleto con sombra
+      x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 60; x.shadowOffsetY = 26; x.drawImage(t, TX, TY); x.restore();
+      x.fillStyle = "#C9B27A"; x.textAlign = "center"; x.font = '600 30px Fraunces, Georgia, serif';
+      x.fillText("¡Gracias por tu apoyo!" + (C.FECHA_TEXTO ? " Sorteo: " + C.FECHA_TEXTO + (C.HORA ? ", " + C.HORA : "") : ""), W / 2, H - 40);
+      return new Promise(function (r) { cv.toBlob(r, "image/png"); });
+    });
+  }
+
+  function waText(b) {
+    return "¡Hola " + firstName(b.nombre) + "! Gracias por apoyar la gran rifa de Juntos es Navidad 🎄✨ " +
+      "Tu boleto es el Nº " + pad(b.numero) + "." +
+      (C.FECHA_TEXTO ? " El sorteo es el " + C.FECHA_TEXTO + (C.HORA ? " a las " + C.HORA : "") + "." : "") + " ¡Mucha suerte!";
+  }
+  function waLink(b) {
+    var tel = digits(b.telefono);
+    if (tel.length === 10 && C.LADA) tel = C.LADA + tel;
+    return "https://wa.me/" + tel + "?text=" + encodeURIComponent(waText(b));
+  }
+  function shareTicket(b, btn) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Preparando imagen…";
+    return ticketBlob(b).then(function (blob) {
+      if (!blob) throw new Error("png");
+      var name = "boleto-" + pad(b.numero) + ".png";
+      var file = null;
+      try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], text: waText(b) }).catch(function (e) {
+          if (e && e.name === "AbortError") return;
+          download(blob, name);
+        });
+      }
+      download(blob, name);
+    }).catch(function () {
+      alert("No se pudo crear la imagen del boleto. Puedes tomarle captura de pantalla.");
+    }).then(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  function download(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  /* ================= pantalla principal ================= */
+  function renderStats() {
+    var n = boletos.length;
+    $("soldNum").textContent = loaded ? n : "–";
+    $("soldLbl").textContent = plural(n, "boleto vendido", "boletos vendidos") + (C.BOLETOS_TOTALES ? " de " + C.BOLETOS_TOTALES : "");
+    $("moneyBox").hidden = !C.PRECIO_BOLETO;
+    $("moneyNum").textContent = money(n * C.PRECIO_BOLETO);
+    $("bar").hidden = !C.BOLETOS_TOTALES;
+    $("fill").style.width = C.BOLETOS_TOTALES ? Math.min(100, n / C.BOLETOS_TOTALES * 100) + "%" : "0";
+    var next = siguienteLibre();
+    $("numHint").textContent = !loaded ? "Déjalo vacío y se le da el siguiente número libre." :
+      next ? "Déjalo vacío y se le da el siguiente número libre (" + pad(next) + ")." : "Ya no quedan números libres.";
+  }
+  function renderList() {
+    var q = fold($("q").value.trim()), qd = digits(q), gan = ganados(), ul = $("list");
+    ul.textContent = "";
+    var rows = boletos.slice().sort(function (a, b) { return a.numero - b.numero; }).filter(function (b) {
+      if (!q) return true;
+      return fold(b.nombre).indexOf(q) >= 0 || (qd && (pad(b.numero).indexOf(qd) >= 0 || digits(b.telefono).indexOf(qd) >= 0));
+    });
+    rows.forEach(function (b) {
+      var li = document.createElement("li"), bt = document.createElement("button");
+      bt.type = "button"; bt.className = "row";
+      var p = document.createElement("span"); p.className = "pill"; p.textContent = pad(b.numero);
+      var mid = document.createElement("span"); mid.style.minWidth = "0";
+      var nm = document.createElement("span"); nm.className = "nm"; nm.style.display = "block"; nm.textContent = b.nombre; mid.appendChild(nm);
+      if (gan[b.numero]) { var s = document.createElement("span"); s.className = "star"; s.textContent = "★ Ganador"; mid.appendChild(s); }
+      var tl = document.createElement("span"); tl.className = "tl"; tl.textContent = maskTel(b.telefono);
+      bt.appendChild(p); bt.appendChild(mid); bt.appendChild(tl);
+      bt.setAttribute("aria-label", "Boleto " + pad(b.numero) + ", " + b.nombre + (gan[b.numero] ? ", ganador" : "") + ". Ver boleto");
+      bt.onclick = function () { openTicket(b); };
+      li.appendChild(bt); ul.appendChild(li);
+    });
+    if (!rows.length && loaded) {
+      var e = document.createElement("li"); e.className = "empty";
+      e.textContent = q ? "No hay boletos que coincidan con «" + $("q").value.trim() + "»." : "Todavía no hay boletos registrados.";
+      ul.appendChild(e);
+    }
+  }
+  function renderWinners() {
+    var ol = $("winners"); ol.textContent = "";
+    sorteos.forEach(function (w) {
+      var li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = pad(w.numero); li.appendChild(b); li.appendChild(document.createTextNode(" · " + w.nombre));
+      ol.appendChild(li);
+    });
+    $("noWinners").hidden = sorteos.length > 0;
+  }
+  function render() { renderStats(); renderList(); renderWinners(); }
+
+  function refresh() {
+    $("listMsg").className = "msg info"; $("listMsg").textContent = loaded ? "" : "Cargando boletos…";
+    return api("lista").then(function () {
+      loaded = true; $("listMsg").textContent = ""; render();
+    }).catch(function (e) {
+      if (e.code === "clave" || e.code === "sin_clave") { askKey(errText(e)); return; }
+      $("listMsg").className = "msg"; $("listMsg").textContent = errText(e);
+      render();
+    });
+  }
+
+  /* ---- pestañas ---- */
+  var TABS = ["vender", "boletos", "sorteo"];
+  function showTab(name, focus) {
+    TABS.forEach(function (t) {
+      var on = t === name;
+      $("t-" + t).setAttribute("aria-selected", on ? "true" : "false");
+      $("t-" + t).tabIndex = on ? 0 : -1;
+      $("p-" + t).hidden = !on;
+    });
+    if (focus) $("t-" + name).focus();
+    if (name === "boletos" && loaded) renderList();
+  }
+  TABS.forEach(function (t, i) {
+    $("t-" + t).onclick = function () { showTab(t); };
+    $("t-" + t).onkeydown = function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault(); showTab(TABS[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3], true);
+      }
+    };
+  });
+
+  /* ---- vender ---- */
+  var pendingId = null, busy = false, lastSold = null;
+  ["fNombre", "fTel", "fNum"].forEach(function (id) {
+    $(id).addEventListener("input", function () { pendingId = null; $(id).removeAttribute("aria-invalid"); });
+  });
+  function bad(id, text) { $(id).setAttribute("aria-invalid", "true"); $("sellMsg").textContent = text; $(id).focus(); }
+  $("sellForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var nombre = $("fNombre").value.replace(/\s+/g, " ").trim(), tel = digits($("fTel").value), num = digits($("fNum").value);
+    $("sellMsg").textContent = "";
+    if (nombre.length < 2) return bad("fNombre", ERR.falta_nombre);
+    if (tel.length < 10 || tel.length > 13) return bad("fTel", ERR.telefono);
+    if (num && (+num < 1 || (C.BOLETOS_TOTALES && +num > C.BOLETOS_TOTALES))) return bad("fNum", errText({ code: "numero_invalido" }));
+    if (!pendingId) pendingId = uid(); // el mismo ID si se reintenta: así no se duplica
+    busy = true; $("sellBtn").disabled = true; $("sellBtn").textContent = "Registrando…";
+    api("registrar", { id: pendingId, nombre: nombre, telefono: tel, numero: num, max: C.BOLETOS_TOTALES }).then(function (d) {
+      pendingId = null; loaded = true; lastSold = d.boleto;
+      render(); showSold(d.boleto);
+    }).catch(function (err) {
+      if (err.code === "clave" || err.code === "sin_clave") { askKey(errText(err)); }
+      if (err.code === "numero_ocupado" || err.code === "numero_invalido") { pendingId = null; return bad("fNum", errText(err)); }
+      if (err.code === "red" || err.code === "lento") {
+        $("sellMsg").textContent = errText(err) + " Si vuelves a presionar «Registrar», no se duplica.";
+      } else $("sellMsg").textContent = errText(err);
+      render();
+    }).then(function () { busy = false; $("sellBtn").disabled = false; $("sellBtn").textContent = "Registrar boleto"; });
+  });
+  function showSold(b) {
+    $("sellForm").hidden = true; $("sold").hidden = false;
+    var h = $("soldTicket"); h.textContent = ""; h.appendChild(ticketEl(b));
+    $("waBtn").href = waLink(b);
+    $("againBtn").textContent = "Otro boleto para " + firstName(b.nombre);
+    $("soldTitle").focus();
+    window.scrollTo({ top: $("p-vender").offsetTop - 80, behavior: reduce ? "auto" : "smooth" });
+  }
+  function backToForm(keepPerson) {
+    $("sold").hidden = true; $("sellForm").hidden = false; $("sellMsg").textContent = "";
+    $("fNum").value = "";
+    if (!keepPerson) { $("fNombre").value = ""; $("fTel").value = ""; $("fNombre").focus(); }
+    else $("fNum").focus();
+    pendingId = null;
+  }
+  $("shareBtn").onclick = function () { if (lastSold) shareTicket(lastSold, $("shareBtn")); };
+  $("againBtn").onclick = function () { backToForm(true); };
+  $("newBtn").onclick = function () { backToForm(false); };
+
+  /* ---- ver boleto ---- */
+  var viewing = null;
+  function openTicket(b) {
+    viewing = b;
+    var h = $("tkView"); h.textContent = ""; h.appendChild(ticketEl(b));
+    $("tkWa").href = waLink(b);
+    $("tkDlg").showModal();
+  }
+  $("tkShare").onclick = function () { if (viewing) shareTicket(viewing, $("tkShare")); };
+  $("tkClose").onclick = function () { $("tkDlg").close(); };
+  $("tkDlg").addEventListener("click", function (e) { if (e.target === $("tkDlg")) $("tkDlg").close(); });
+
+  /* ---- búsqueda ---- */
+  $("q").addEventListener("input", renderList);
+  $("reloadBtn").onclick = function () { refresh(); };
+
+  /* ---- clave ---- */
+  function askKey(msg) {
+    $("keyIn").value = ""; $("keyMsg").textContent = msg || "";
+    if (!$("keyDlg").open) $("keyDlg").showModal();
+    $("keyIn").focus();
+  }
+  $("keyDlg").addEventListener("cancel", function (e) { if (!clave) e.preventDefault(); });
+  $("keyForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("keyIn").value.trim();
+    if (v.length < 4) { $("keyMsg").textContent = "Escribe la clave completa."; return; }
+    var prev = clave; clave = v;
+    $("keyBtn").disabled = true; $("keyBtn").textContent = "Revisando…"; $("keyMsg").textContent = "";
+    api("lista").then(function () {
+      store.set(K_CLAVE, v); loaded = true; $("keyDlg").close(); render(); updateFoot(); $("listMsg").textContent = "";
+    }).catch(function (err) {
+      clave = prev; $("keyMsg").textContent = errText(err);
+    }).then(function () { $("keyBtn").disabled = false; $("keyBtn").textContent = "Entrar"; });
+  });
+  function updateFoot() {
+    $("footInfo").textContent = demo ? "Modo de prueba: falta pegar la URL del Apps Script en config.js." : "Conectado a la hoja de Google.";
+    $("forgetBtn").hidden = demo || !clave;
+    $("resetDemo").hidden = !demo;
+  }
+  $("forgetBtn").onclick = function () {
+    if (!confirm("¿Cerrar sesión en este dispositivo? Tendrás que escribir la clave otra vez.")) return;
+    store.del(K_CLAVE); clave = ""; boletos = []; sorteos = []; loaded = false; render(); updateFoot(); askKey();
+  };
+  $("resetDemo").onclick = function () {
+    if (!confirm("¿Borrar los boletos y ganadores de prueba de este dispositivo?")) return;
+    store.del(K_DEMO); refresh();
+  };
+
+  /* ================= pantalla del sorteo ================= */
+  var SLOTS = 13, HALF = 6, STEP = 0.23; // radianes entre boletos
+  var slots = [], strip = [], pos = 0, vel = 0, raf = 0, last = 0, phase = "idle";
+  var land = null, centerIdx = null, rehearsalWon = {}, audio = null;
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function eligible() {
+    var g = ganados();
+    return boletos.filter(function (b) { return !g[b.numero] && !rehearsalWon[b.numero]; });
+  }
+  function buildStrip() {
+    var el = eligible();
+    if (!el.length) { strip = []; return; }
+    // al menos 48 lugares para que el cambio del ganador nunca se vea en pantalla
+    var s = [], near = Math.min(HALF, el.length - 1);
+    while (s.length < 48) {
+      var nx = shuffle(el.slice()), tries = 0;
+      // que un mismo boleto no se repita cerca de sí mismo en la unión de dos vueltas
+      while (near > 0 && tries++ < 40 && s.length && nx.slice(0, near).some(function (b) { return s.slice(-near).indexOf(b) >= 0; })) shuffle(nx);
+      s = s.concat(nx);
+    }
+    strip = s;
+    slots.forEach(function (sl) { sl._n = null; }); // volver a pintar los boletos visibles
+  }
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function cw() { return slots[0] ? slots[0].offsetWidth : 200; }
+
+  function layout() {
+    var L = strip.length;
+    if (!L) { slots.forEach(function (s) { s.style.visibility = "hidden"; }); return; }
+    var c = Math.round(pos), w = cw(), R = w * 1.12 / Math.sin(STEP);
+    for (var k = 0; k < SLOTS; k++) {
+      var s = slots[k], idx = c + k - HALF, d = idx - pos, b = strip[mod(idx, L)];
+      if (s._n !== idx) { s._n = idx; fillTicket(s.firstChild, b); }
+      var th = d * STEP, x = R * Math.sin(th), z = R * (1 - Math.cos(th)) * .32;
+      s.style.visibility = "visible";
+      s.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px,0," + z.toFixed(1) + "px) rotateY(" + (-th).toFixed(4) + "rad)";
+      var ad = Math.abs(d);
+      s.style.opacity = ad > HALF - .5 ? Math.max(0, HALF + .5 - ad).toFixed(3) : "1";
+      s.firstChild.querySelector(".tk-dim").style.opacity = Math.min(.62, ad * .5).toFixed(3);
+    }
+    if (c !== centerIdx) { centerIdx = c; if (phase === "spin" || phase === "land") tick(); }
+  }
+  function loop(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (phase === "idle") { pos += (reduce ? 0 : .35) * dt; }
+    else if (phase === "spin") { vel = Math.min(16, vel + 26 * dt); pos += vel * dt; }
+    else if (phase === "land") {
+      var p = Math.min(1, (now - land.t0) / land.D);
+      pos = land.p0 + land.S * (1 - Math.pow(1 - p, 3));
+      if (p >= 1) { pos = land.p0 + land.S; phase = "done"; layout(); land.cb(); }
+    }
+    layout();
+    raf = requestAnimationFrame(loop);
+  }
+  function startLoop() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
+
+  function openStage() {
+    if (!loaded) { refresh(); }
+    $("stPrize").textContent = C.PREMIO || "Sorpresa";
+    var inner = $("reelIn"); inner.textContent = ""; slots = [];
+    for (var i = 0; i < SLOTS; i++) { var s = document.createElement("div"); s.className = "slot"; s.appendChild(ticketEl()); inner.appendChild(s); slots.push(s); }
+    rehearsalWon = {}; phase = "idle"; pos = 0; vel = 0; centerIdx = null;
+    $("rehearsal").checked = false; // cada vez que se abre, empieza en modo real
+    $("win").hidden = true; $("win").classList.remove("on");
+    buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length;
+    $("stage").showModal(); startLoop();
+    $("drawBtn").focus();
+  }
+  function stageStatus(text, err) {
+    var el = $("stStatus");
+    if (text == null) {
+      var n = eligible().length;
+      text = !boletos.length ? ERR.sin_boletos : n ? "Participan " + n + " " + plural(n, "boleto", "boletos") : ERR.todos_ganaron;
+      if ($("rehearsal").checked) text += " · modo ensayo";
+    }
+    el.textContent = text; el.className = "st-status" + (err ? " err" : "");
+  }
+  function closeStage() {
+    if (phase === "spin" || phase === "land") return;
+    cancelAnimationFrame(raf); phase = "idle";
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    if ($("stage").open) $("stage").close();
+    rehearsalWon = {}; render();
+  }
+  $("stage").addEventListener("cancel", function (e) { e.preventDefault(); if (!$("win").hidden) hideWin(); else closeStage(); });
+  $("exitStage").onclick = closeStage;
+  $("rehearsal").onchange = function () { rehearsalWon = {}; buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length; };
+  $("fsBtn").onclick = function () {
+    var d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (d.requestFullscreen) d.requestFullscreen().catch(function () {});
+    else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+  };
+  document.addEventListener("fullscreenchange", function () { $("fsBtn").textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa"; });
+
+  function draw() {
+    if (phase === "spin" || phase === "land") return;
+    hideWin(true);
+    if (!strip.length) { stageStatus(); return; }
+    var ensayo = $("rehearsal").checked;
+    phase = "spin"; vel = Math.max(vel, .35);
+    $("drawBtn").disabled = true; $("exitStage").disabled = true; $("rehearsal").disabled = true;
+    stageStatus("Sorteando…");
+    var t0 = performance.now();
+    var pick = ensayo
+      ? new Promise(function (r) { setTimeout(r, 400); }).then(function () {
+          var g = elegir(eligible(), []); if (g.error) throw apiErr(g.error); return { ganador: g };
+        })
+      : api("sortear");
+    pick.then(function (d) {
+      var wait = Math.max(0, (reduce ? 300 : 2600) - (performance.now() - t0));
+      setTimeout(function () { landOn(d.ganador, ensayo); }, wait);
+    }).catch(function (err) {
+      landOn(null, ensayo, err);
+    });
+  }
+
+  function landOn(winner, ensayo, err) {
+    var L = strip.length, ahead = reduce ? 6 : 32;
+    var T = Math.ceil(pos) + ahead;
+    if (winner) {
+      strip[mod(T, L)] = winner; // el ganador aparece justo en ese lugar, todavía fuera de vista
+      for (var j = T - HALF - 1; j <= T + HALF + 1; j++) { // y no se repite junto a sí mismo
+        if (j === T || strip[mod(j, L)].numero !== winner.numero) continue;
+        // se intercambia con uno de los lugares que están entre la pantalla y el ganador (no se ven)
+        for (var f = Math.ceil(pos) + HALF + 2; f < T - HALF - 1; f++) {
+          var o = mod(f, L);
+          if (strip[o].numero !== winner.numero) { var tmp = strip[o]; strip[o] = strip[mod(j, L)]; strip[mod(j, L)] = tmp; break; }
+        }
+      }
+    }
+    var S = T - pos, v = Math.max(vel, 1);
+    land = { t0: performance.now(), p0: pos, S: S, D: Math.min(9000, Math.max(reduce ? 400 : 4500, 3 * S / v * 1000)), cb: function () {
+      $("exitStage").disabled = false; $("rehearsal").disabled = false;
+      if (!winner) {
+        phase = "idle"; stageStatus(errText(err), true); $("drawBtn").disabled = !strip.length;
+        if (err && (err.code === "clave" || err.code === "sin_clave")) setTimeout(function () { closeStage(); askKey(errText(err)); }, 1800);
+        return;
+      }
+      if (ensayo) rehearsalWon[winner.numero] = true;
+      var center = slots[HALF]; center.classList.add("hit");
+      fanfare();
+      setTimeout(function () { center.classList.remove("hit"); showWin(winner, ensayo, center); }, reduce ? 100 : 900);
+    } };
+    vel = 0; phase = "land";
+  }
+
+  function showWin(w, ensayo, fromSlot) {
+    var box = $("winTicket"); box.textContent = ""; box.appendChild(ticketEl(w));
+    $("winTitle").textContent = ensayo ? "Ganador del ensayo" : "¡Tenemos ganador!";
+    $("winName").textContent = w.nombre;
+    var win = $("win"); win.hidden = false;
+    stageStatus(ensayo ? "Ensayo: este resultado no se guardó." : "Ganador: boleto " + pad(w.numero) + ", " + w.nombre + ".");
+    var n = eligible().length; $("againDraw").hidden = !n;
+    requestAnimationFrame(function () {
+      win.classList.add("on");
+      if (!reduce && fromSlot) { // el boleto "sale" del carrusel y se hace grande
+        var a = fromSlot.getBoundingClientRect(), b = box.getBoundingClientRect();
+        box.style.transition = "none";
+        box.style.transform = "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + (a.width / b.width) + ")";
+        box.getBoundingClientRect();
+        box.style.transition = "transform 1s cubic-bezier(.2,.8,.2,1)";
+        box.style.transform = "none";
+      }
+      confetti();
+      setTimeout(function () { $("winTitle").focus(); }, 50);
+    });
+  }
+  function hideWin(silent) {
+    var win = $("win"); if (win.hidden) return;
+    win.classList.remove("on"); win.hidden = true; phase = "idle";
+    $("winTicket").style.transform = "";
+    buildStrip(); centerIdx = null;
+    if (!silent) { stageStatus(); $("drawBtn").disabled = !strip.length; $("drawBtn").focus(); }
+  }
+  $("drawBtn").onclick = draw;
+  $("againDraw").onclick = function () { draw(); };
+  $("closeWin").onclick = function () { hideWin(); };
+  $("openStage").onclick = openStage;
+  window.addEventListener("resize", function () { if ($("stage").open) layout(); });
+
+  /* ---- sonido ---- */
+  function ac() {
+    if (!$("sound").checked) return null;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; } catch (e) { return null; }
+  }
+  function tone(f, t, dur, vol, type) {
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), s = a.currentTime + (t || 0);
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .01); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+    o.connect(g); g.connect(a.destination); o.start(s); o.stop(s + dur + .02);
+  }
+  function tick() { tone(2100, 0, .035, .05, "triangle"); }
+  function fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * .11, .9, .09, "sine"); }); }
+
+  /* ---- confeti dorado ---- */
+  function confetti() {
+    if (reduce) return;
+    var cv = $("confetti"), c = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cols = ["#F8E7A8", "#E6C46A", "#B8873A", "#F4EBD6", "#8FB0E8"], ps = [];
+    for (var i = 0; i < 190; i++) {
+      var side = i % 2 ? 1 : -1;
+      ps.push({ x: W / 2 + side * W * .32 + (Math.random() - .5) * 90, y: H * .7 + (Math.random() - .5) * 90, vx: -side * (3 + Math.random() * 9), vy: -9 - Math.random() * 11,
+        s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[i % cols.length], star: i % 6 === 0 });
+    }
+    var t0 = performance.now();
+    (function f(now) {
+      c.clearRect(0, 0, W, H);
+      ps.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += .26; p.vx *= .99; p.r += p.vr;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
+        if (p.star) { c.beginPath(); for (var k = 0; k < 8; k++) { var rr2 = k % 2 ? p.s * .35 : p.s; c.lineTo(Math.cos(k * Math.PI / 4) * rr2, Math.sin(k * Math.PI / 4) * rr2); } c.fill(); }
+        else c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66);
+        c.restore();
+      });
+      if (now - t0 < 3800) requestAnimationFrame(f); else c.clearRect(0, 0, W, H);
+    })(t0);
+  }
+
+  /* ================= inicio ================= */
+  $("when").innerHTML = "";
+  if (C.FECHA_TEXTO || C.HORA) {
+    var wb = document.createElement("b"); wb.className = "gold"; wb.textContent = C.FECHA_TEXTO;
+    $("when").appendChild(wb);
+    if (C.HORA) $("when").appendChild(document.createTextNode((C.FECHA_TEXTO ? " · " : "") + C.HORA + " h"));
+  }
+  $("demoBadge").hidden = !demo;
+  updateFoot();
+  render();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && (demo || clave) && !$("stage").open && !busy) refresh();
+  });
+  if (!demo && !clave) askKey(); else refresh();
+})();
+</script>
+</body>
+</html>

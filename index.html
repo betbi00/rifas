@@ -97,6 +97,8 @@ p{margin:0 0 10px}
 .msg{min-height:1.3em;margin:0 0 10px;font-weight:600;color:var(--danger)}
 .msg.ok{color:var(--ok)}
 .msg.info{color:var(--muted);font-weight:400}
+#listMsg{margin:12px 0 0;text-align:center}
+#listMsg:empty{min-height:0;margin:0}
 
 /* ---------- botones ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1.5px solid rgba(226,190,98,.6);background:transparent;color:var(--gold-hi);border-radius:999px;padding:10px 22px;font-weight:600;font-size:1.02rem;cursor:pointer;text-decoration:none;text-align:center}
@@ -166,6 +168,7 @@ dialog.box{border:1px solid var(--line);border-radius:26px;padding:0;width:min(9
 dialog.box::backdrop{background:rgba(3,6,14,.78)}
 .dbody{padding:24px 20px 22px}
 .dbody h2{text-align:center}
+.png-prev{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;margin:0 auto 14px;border-radius:12px;-webkit-touch-callout:default}
 .ok-tag{text-align:center;font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0 0 12px}
 
 /* ---------- pantalla del sorteo ---------- */
@@ -184,6 +187,7 @@ dialog.stage::backdrop{background:var(--night)}
 .reel-in{position:absolute;left:50%;top:50%;transform-style:preserve-3d;z-index:2}
 .slot{position:absolute;left:0;top:0;font-size:calc(var(--cw) / 18);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .slot .ticket{transition:box-shadow .3s}
+.slot .tk-tel{visibility:hidden} /* en el proyector no se muestran teléfonos */
 .slot.hit .ticket::after{box-shadow:inset 0 0 0 .16em var(--gold-hi),inset 0 0 2.4em rgba(246,226,160,.45)}
 .beam{position:absolute;left:50%;top:50%;width:3px;height:calc(var(--cw)*2.15);transform:translate(-50%,-50%);z-index:1;pointer-events:none;border-radius:3px;
   background:linear-gradient(transparent,var(--gold-hi) 18%,#fff 50%,var(--gold-hi) 82%,transparent);
@@ -229,11 +233,12 @@ dialog.stage::backdrop{background:var(--night)}
     <p class="demo" id="demoBadge" hidden>Modo de prueba · los datos se guardan solo en este dispositivo</p>
   </header>
 
-  <section class="stats" aria-live="polite" aria-label="Resumen de ventas">
+  <section class="stats" aria-label="Resumen de ventas">
     <div class="stat"><p class="big gold" id="soldNum">–</p><p class="lbl" id="soldLbl">boletos vendidos</p></div>
     <div class="stat r" id="moneyBox" hidden><p class="big gold" id="moneyNum"></p><p class="lbl">recaudado</p></div>
     <div class="bar" id="bar" hidden><div class="fill" id="fill"></div></div>
   </section>
+  <p class="msg" id="listMsg" role="status"></p>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button role="tab" id="t-vender" aria-controls="p-vender" aria-selected="true">Vender</button>
@@ -265,6 +270,7 @@ dialog.stage::backdrop{background:var(--night)}
 
       <div id="sold" hidden>
         <p class="ok-tag gold" id="soldTitle" tabindex="-1">¡Boleto registrado!</p>
+        <p class="hint" id="soldNote" role="status" hidden style="text-align:center;margin:0 0 12px"></p>
         <div class="holder" id="soldTicket"></div>
         <div class="actions col">
           <button class="btn primary" id="shareBtn" type="button">Compartir imagen del boleto</button>
@@ -282,7 +288,7 @@ dialog.stage::backdrop{background:var(--night)}
         <input id="q" type="search" placeholder="Buscar nombre, número o teléfono" autocomplete="off">
         <button class="btn small" id="reloadBtn" type="button" aria-label="Actualizar la lista">↻</button>
       </div>
-      <p class="msg" id="listMsg" aria-live="polite"></p>
+      <p class="sr" id="qStatus" role="status"></p>
       <ul class="list" id="list"></ul>
     </section>
 
@@ -311,10 +317,11 @@ dialog.stage::backdrop{background:var(--night)}
 <dialog class="box" id="keyDlg" aria-labelledby="keyTitle">
   <form class="dbody" id="keyForm" method="dialog" novalidate>
     <h2 id="keyTitle">Clave de acceso</h2>
-    <p>Esta página es solo para el equipo que vende boletos. Escribe la clave; la encuentras en la pestaña <b>Ajustes</b> de la hoja de Google.</p>
+    <p id="keyHelp">Esta página es solo para el equipo que vende boletos. Escribe la clave; la encuentras en la pestaña <b>Ajustes</b> de la hoja de Google. No importan mayúsculas o minúsculas.</p>
     <div class="field">
       <label for="keyIn">Clave</label>
-      <input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+      <input id="keyIn" type="password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" aria-describedby="keyMsg keyHelp">
+      <label class="chk"><input type="checkbox" id="keyShow"> Mostrar clave</label>
     </div>
     <p class="msg" id="keyMsg" aria-live="assertive"></p>
     <button class="btn primary block" id="keyBtn" type="submit">Entrar</button>
@@ -329,6 +336,19 @@ dialog.stage::backdrop{background:var(--night)}
       <button class="btn primary" id="tkShare" type="button">Compartir imagen del boleto</button>
       <a class="btn" id="tkWa" target="_blank" rel="noopener">Mandarle mensaje por WhatsApp</a>
       <button class="btn quiet" id="tkClose" type="button">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- imagen del boleto (donde no se puede compartir directo) -->
+<dialog class="box" id="pngDlg" aria-labelledby="pngTitle">
+  <div class="dbody">
+    <h2 id="pngTitle">Imagen del boleto</h2>
+    <img class="png-prev" id="pngImg" alt="">
+    <p class="hint" style="text-align:center;margin:0 0 14px">Mantén presionada la imagen para guardarla o compartirla. También puedes tomarle captura de pantalla.</p>
+    <div class="actions col">
+      <a class="btn primary" id="pngDl" download="boleto.png">Descargar imagen</a>
+      <button class="btn quiet" id="pngClose" type="button">Cerrar</button>
     </div>
   </div>
 </dialog>
@@ -411,6 +431,7 @@ dialog.stage::backdrop{background:var(--night)}
   var $ = function (id) { return document.getElementById(id); };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var K_CLAVE = "rifa-navidad-clave", K_DEMO = "rifa-navidad-demo";
+  var SHARE_LABEL = "Compartir imagen del boleto";
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -429,12 +450,15 @@ dialog.stage::backdrop{background:var(--night)}
   function plural(n, a, b) { return n === 1 ? a : b; }
   function money(n) { return "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 }); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function ganados() { var s = {}; sorteos.forEach(function (x) { s[x.numero] = true; }); return s; }
+  function lostFocus() { var ae = document.activeElement; return !ae || ae === document.body || ae.disabled; }
 
   /* ================= errores ================= */
   var ERR = {
     clave: "La clave no es correcta. Revísala en la pestaña «Ajustes» de la hoja.",
-    sin_clave: "La hoja todavía no tiene clave. Ejecuta «configurar» en Apps Script.",
+    sin_clave: "La hoja todavía no tiene una clave válida. En Apps Script ejecuta «configurar» (la clave debe tener al menos 8 letras y números).",
+    sin_hoja: "No encuentro la pestaña «Boletos» o «Sorteos» en la hoja. No las renombres; si las borraste, ejecuta «configurar».",
     falta_nombre: "Escribe el nombre de quien compra.",
     telefono: "Revisa el teléfono: escribe los 10 dígitos.",
     numero_invalido: "Ese número de boleto no es válido.",
@@ -447,6 +471,8 @@ dialog.stage::backdrop{background:var(--night)}
     lento: "La hoja tardó demasiado en responder. Intenta otra vez.",
     error_servidor: "La hoja tuvo un problema. Intenta otra vez en un momento."
   };
+  // Errores en los que no sabemos si la hoja alcanzó a guardar: se reintenta con el mismo ID.
+  function dudosoErr(e) { return e && (e.code === "red" || e.code === "lento" || e.code === "error_servidor"); }
   function apiErr(code, data) { var e = new Error(code); e.code = code; e.data = data; return e; }
   function errText(e) {
     var d = e && e.data;
@@ -456,12 +482,30 @@ dialog.stage::backdrop{background:var(--night)}
   }
 
   /* ================= servidor (Apps Script) ================= */
+  // reqSeq/applied: una respuesta vieja que llega tarde no pisa datos más nuevos.
+  // gen: al cerrar sesión se ignora todo lo que seguía en camino.
+  var reqSeq = 0, applied = 0, gen = 0;
   function api(accion, datos) {
-    if (demo) return demoApi(accion, datos || {});
+    var my = ++reqSeq, g = gen;
+    var p = demo ? demoApi(accion, datos || {}) : remote(accion, datos || {});
+    return p.then(function (d) {
+      if (g !== gen) throw apiErr("cancelado");
+      if (d && Array.isArray(d.boletos) && my > applied) {
+        applied = my; boletos = d.boletos;
+        if (Array.isArray(d.sorteos)) sorteos = d.sorteos;
+      }
+      if (!d || !d.ok) throw apiErr((d && d.error) || "error_servidor", d);
+      return d;
+    }, function (e) {
+      if (g !== gen) throw apiErr("cancelado");
+      throw e;
+    });
+  }
+  function remote(accion, datos) {
     if (navigator.onLine === false) return Promise.reject(apiErr("red"));
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    var body = Object.assign({ accion: accion, clave: clave }, datos || {});
+    var body = Object.assign({ accion: accion, clave: clave }, datos);
     return fetch(C.SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" }, // sin "preflight" de CORS
@@ -471,13 +515,8 @@ dialog.stage::backdrop{background:var(--night)}
       throw apiErr(e && e.name === "AbortError" ? "lento" : "red");
     }).then(function (r) {
       return r.json().catch(function () { throw apiErr("error_servidor"); });
-    }).then(function (d) {
-      clearTimeout(timer);
-      if (d && Array.isArray(d.boletos)) boletos = d.boletos;
-      if (d && Array.isArray(d.sorteos)) sorteos = d.sorteos;
-      if (!d || !d.ok) throw apiErr((d && d.error) || "error_servidor", d);
-      return d;
-    }, function (e) { clearTimeout(timer); throw e; });
+    }).then(function (d) { clearTimeout(timer); return d; },
+      function (e) { clearTimeout(timer); throw e; });
   }
 
   /* ---- modo de prueba: misma lógica que el Apps Script, guardada en este navegador ---- */
@@ -499,25 +538,26 @@ dialog.stage::backdrop{background:var(--night)}
     };
   }
   function demoApi(accion, d) {
-    return new Promise(function (r) { setTimeout(r, 500); }).then(function () {
+    return delay(500).then(function () {
       var s = demoState();
-      function save() { store.set(K_DEMO, JSON.stringify(s)); boletos = s.boletos; sorteos = s.sorteos; }
-      if (accion === "lista") { save(); return { ok: true }; }
+      function out(o) { store.set(K_DEMO, JSON.stringify(s)); o.boletos = s.boletos.slice(); o.sorteos = s.sorteos.slice(); return o; }
+      if (accion === "lista") return out({ ok: true });
       if (accion === "registrar") {
-        if (d.id) { var ya = s.boletos.filter(function (b) { return b.id === d.id; })[0]; if (ya) { save(); return { ok: true, boleto: ya }; } }
+        if (d.id) { var ya = s.boletos.filter(function (b) { return b.id === d.id; })[0]; if (ya) return out({ ok: true, boleto: ya, repetido: true }); }
         var v = validar(d, s.boletos);
-        if (v.error) { save(); throw apiErr(v.error, v); }
-        s.boletos.push(v.boleto); save();
-        return { ok: true, boleto: v.boleto };
+        if (v.error) { v.ok = false; return out(v); }
+        s.boletos.push(v.boleto);
+        return out({ ok: true, boleto: v.boleto });
       }
       if (accion === "sortear") {
+        if (d.id) { var w0 = s.sorteos.filter(function (x) { return x.id === d.id; })[0]; if (w0) return out({ ok: true, ganador: w0, repetido: true }); }
         var g = elegir(s.boletos, s.sorteos);
-        if (g.error) { save(); throw apiErr(g.error); }
-        var w = { numero: g.numero, nombre: g.nombre, telefono: g.telefono, fecha: new Date().toISOString() };
-        s.sorteos.push(w); save();
-        return { ok: true, ganador: w };
+        if (g.error) return out({ ok: false, error: g.error });
+        var w = { numero: g.numero, nombre: g.nombre, telefono: g.telefono, fecha: new Date().toISOString(), id: d.id || "" };
+        s.sorteos.push(w);
+        return out({ ok: true, ganador: w });
       }
-      throw apiErr("error_servidor");
+      return { ok: false, error: "error_servidor" };
     });
   }
   function validar(d, lista) {
@@ -602,11 +642,12 @@ dialog.stage::backdrop{background:var(--night)}
   }
   function fontsReady() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all([
-      document.fonts.load('900 100px "Playfair Display"'), document.fonts.load('400 100px "Playfair Display"'),
-      document.fonts.load('700 100px "Playfair Display"'), document.fonts.load('100px "Pinyon Script"'),
-      document.fonts.load('600 40px "Fraunces"'), document.fonts.load('400 100px "Bodoni Moda"')
+    var all = Promise.all([
+      document.fonts.load('900 100px "Playfair Display"'), document.fonts.load('700 100px "Playfair Display"'),
+      document.fonts.load('100px "Pinyon Script"'), document.fonts.load('600 40px "Fraunces"'),
+      document.fonts.load('400 100px "Bodoni Moda"')
     ]).catch(function () {});
+    return Promise.race([all, delay(1500)]); // con mala señal no esperar de más
   }
   function goldFill(c, y0, y1) {
     var g = c.createLinearGradient(0, y0, 0, y1);
@@ -740,6 +781,61 @@ dialog.stage::backdrop{background:var(--night)}
     });
   }
 
+  /* ---- compartir: la imagen se prepara en cuanto se muestra el boleto ----
+     Así el botón llama a navigator.share en el mismo toque (iOS lo exige). Donde no se puede
+     compartir archivos (p. ej. el navegador interno de WhatsApp) se muestra la imagen para guardarla. */
+  var pngCache = {}, pngOrder = [];
+  function pngKey(b) { return b.numero + "|" + b.nombre + "|" + b.telefono; }
+  function pngFor(b) {
+    var k = pngKey(b), e = pngCache[k];
+    if (e) return e;
+    e = pngCache[k] = { blob: null, file: null, url: null };
+    pngOrder.push(k);
+    if (pngOrder.length > 12) { var old = pngCache[pngOrder.shift()]; if (old && old.url && old.url !== $("pngImg").src) URL.revokeObjectURL(old.url); }
+    e.promise = ticketBlob(b).then(function (blob) {
+      if (!blob) throw new Error("png");
+      e.blob = blob; e.url = URL.createObjectURL(blob);
+      try { e.file = new File([blob], "boleto-" + pad(b.numero) + ".png", { type: "image/png" }); } catch (x) {}
+      return e;
+    });
+    e.promise.catch(function () { if (pngCache[k] === e) delete pngCache[k]; });
+    return e;
+  }
+  function prefetchPng(b) { setTimeout(function () { pngFor(b).promise.catch(function () {}); }, 400); }
+  function canShareFile(f) {
+    try { return !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+  }
+  function resetShareBtn(btn) { btn.disabled = false; btn.textContent = SHARE_LABEL; }
+  function shareTicket(b, btn) {
+    var e = pngFor(b);
+    if (e.blob) {
+      if (canShareFile(e.file)) {
+        navigator.share({ files: [e.file], text: waText(b) }).catch(function (x) {
+          if (!x || x.name !== "AbortError") showPng(b, e);
+        });
+      } else showPng(b, e);
+      resetShareBtn(btn);
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Preparando imagen…";
+    e.promise.then(function () {
+      btn.disabled = false;
+      if (canShareFile(e.file)) { btn.textContent = "Lista · toca para compartir"; if (lostFocus()) btn.focus(); }
+      else { resetShareBtn(btn); showPng(b, e); }
+    }, function () {
+      resetShareBtn(btn);
+      alert("No se pudo crear la imagen del boleto. Puedes tomarle captura de pantalla.");
+    });
+  }
+  function showPng(b, e) {
+    $("pngImg").src = e.url;
+    $("pngImg").alt = "Imagen del boleto " + pad(b.numero) + " de " + b.nombre;
+    $("pngDl").href = e.url;
+    $("pngDl").setAttribute("download", "boleto-" + pad(b.numero) + ".png");
+    if (!$("pngDlg").open) $("pngDlg").showModal();
+  }
+  $("pngClose").onclick = function () { $("pngDlg").close(); };
+
   function waText(b) {
     return "¡Hola " + firstName(b.nombre) + "! Gracias por apoyar la gran rifa de Juntos es Navidad 🎄✨ " +
       "Tu boleto es el Nº " + pad(b.numero) + "." +
@@ -750,32 +846,14 @@ dialog.stage::backdrop{background:var(--night)}
     if (tel.length === 10 && C.LADA) tel = C.LADA + tel;
     return "https://wa.me/" + tel + "?text=" + encodeURIComponent(waText(b));
   }
-  function shareTicket(b, btn) {
-    var label = btn.textContent;
-    btn.disabled = true; btn.textContent = "Preparando imagen…";
-    return ticketBlob(b).then(function (blob) {
-      if (!blob) throw new Error("png");
-      var name = "boleto-" + pad(b.numero) + ".png";
-      var file = null;
-      try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        return navigator.share({ files: [file], text: waText(b) }).catch(function (e) {
-          if (e && e.name === "AbortError") return;
-          download(blob, name);
-        });
-      }
-      download(blob, name);
-    }).catch(function () {
-      alert("No se pudo crear la imagen del boleto. Puedes tomarle captura de pantalla.");
-    }).then(function () { btn.disabled = false; btn.textContent = label; });
-  }
-  function download(blob, name) {
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  function setWa(a, b) {
+    var ok = digits(b.telefono).length >= 8;
+    a.hidden = !ok;
+    if (ok) a.href = waLink(b);
   }
 
   /* ================= pantalla principal ================= */
+  function setListMsg(text, info) { var m = $("listMsg"); m.className = "msg" + (info ? " info" : ""); m.textContent = text || ""; }
   function renderStats() {
     var n = boletos.length;
     $("soldNum").textContent = loaded ? n : "–";
@@ -788,16 +866,21 @@ dialog.stage::backdrop{background:var(--night)}
     $("numHint").textContent = !loaded ? "Déjalo vacío y se le da el siguiente número libre." :
       next ? "Déjalo vacío y se le da el siguiente número libre (" + pad(next) + ")." : "Ya no quedan números libres.";
   }
-  function renderList() {
-    var q = fold($("q").value.trim()), qd = digits(q), gan = ganados(), ul = $("list");
-    ul.textContent = "";
-    var rows = boletos.slice().sort(function (a, b) { return a.numero - b.numero; }).filter(function (b) {
+  function filteredRows() {
+    var q = fold($("q").value.trim()), qd = digits(q);
+    return boletos.slice().sort(function (a, b) { return a.numero - b.numero; }).filter(function (b) {
       if (!q) return true;
       return fold(b.nombre).indexOf(q) >= 0 || (qd && (pad(b.numero).indexOf(qd) >= 0 || digits(b.telefono).indexOf(qd) >= 0));
     });
+  }
+  function renderList() {
+    var gan = ganados(), ul = $("list"), ae = document.activeElement;
+    var keepN = ae && ae.classList && ae.classList.contains("row") && ul.contains(ae) ? ae.dataset.n : null;
+    ul.textContent = "";
+    var rows = filteredRows();
     rows.forEach(function (b) {
       var li = document.createElement("li"), bt = document.createElement("button");
-      bt.type = "button"; bt.className = "row";
+      bt.type = "button"; bt.className = "row"; bt.dataset.n = b.numero;
       var p = document.createElement("span"); p.className = "pill"; p.textContent = pad(b.numero);
       var mid = document.createElement("span"); mid.style.minWidth = "0";
       var nm = document.createElement("span"); nm.className = "nm"; nm.style.display = "block"; nm.textContent = b.nombre; mid.appendChild(nm);
@@ -810,9 +893,10 @@ dialog.stage::backdrop{background:var(--night)}
     });
     if (!rows.length && loaded) {
       var e = document.createElement("li"); e.className = "empty";
-      e.textContent = q ? "No hay boletos que coincidan con «" + $("q").value.trim() + "»." : "Todavía no hay boletos registrados.";
+      e.textContent = $("q").value.trim() ? "No hay boletos que coincidan con «" + $("q").value.trim() + "»." : "Todavía no hay boletos registrados.";
       ul.appendChild(e);
     }
+    if (keepN) { var r = ul.querySelector('[data-n="' + keepN + '"]'); if (r) r.focus(); }
   }
   function renderWinners() {
     var ol = $("winners"); ol.textContent = "";
@@ -826,12 +910,17 @@ dialog.stage::backdrop{background:var(--night)}
   function render() { renderStats(); renderList(); renderWinners(); }
 
   function refresh() {
-    $("listMsg").className = "msg info"; $("listMsg").textContent = loaded ? "" : "Cargando boletos…";
+    var k = clave;
+    if (!loaded) setListMsg("Cargando boletos…", true);
     return api("lista").then(function () {
-      loaded = true; $("listMsg").textContent = ""; render();
+      loaded = true; setListMsg(""); render();
     }).catch(function (e) {
-      if (e.code === "clave" || e.code === "sin_clave") { askKey(errText(e)); return; }
-      $("listMsg").className = "msg"; $("listMsg").textContent = errText(e);
+      if (e.code === "cancelado") return;
+      if (e.code === "clave" || e.code === "sin_clave") {
+        if (k !== clave || $("keyBtn").disabled) return; // la clave cambió mientras tanto
+        setListMsg(""); askKey(errText(e)); return;
+      }
+      setListMsg(errText(e));
       render();
     });
   }
@@ -851,17 +940,27 @@ dialog.stage::backdrop{background:var(--night)}
   TABS.forEach(function (t, i) {
     $("t-" + t).onclick = function () { showTab(t); };
     $("t-" + t).onkeydown = function (e) {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        e.preventDefault(); showTab(TABS[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3], true);
-      }
+      var to = e.key === "ArrowRight" ? (i + 1) % 3 : e.key === "ArrowLeft" ? (i + 2) % 3 : e.key === "Home" ? 0 : e.key === "End" ? 2 : -1;
+      if (to >= 0) { e.preventDefault(); showTab(TABS[to], true); }
     };
   });
 
   /* ---- vender ---- */
-  var pendingId = null, busy = false, lastSold = null;
-  ["fNombre", "fTel", "fNum"].forEach(function (id) {
-    $(id).addEventListener("input", function () { pendingId = null; $(id).removeAttribute("aria-invalid"); });
+  // pendingId: el mismo ID en cada reintento, para que la hoja no duplique.
+  // dudoso: el último intento falló sin saber si se guardó; editar no cambia el ID.
+  var pendingId = null, dudoso = false, busy = false, lastSold = null;
+  var FIELDS = ["fNombre", "fTel", "fNum"];
+  FIELDS.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      $(id).removeAttribute("aria-invalid");
+      if (!busy && !dudoso) pendingId = null;
+    });
   });
+  function setBusy(on) {
+    busy = on;
+    FIELDS.forEach(function (id) { $(id).readOnly = on; });
+    $("sellBtn").disabled = on; $("sellBtn").textContent = on ? "Registrando…" : "Registrar boleto";
+  }
   function bad(id, text) { $(id).setAttribute("aria-invalid", "true"); $("sellMsg").textContent = text; $(id).focus(); }
   $("sellForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -871,34 +970,48 @@ dialog.stage::backdrop{background:var(--night)}
     if (nombre.length < 2) return bad("fNombre", ERR.falta_nombre);
     if (tel.length < 10 || tel.length > 13) return bad("fTel", ERR.telefono);
     if (num && (+num < 1 || (C.BOLETOS_TOTALES && +num > C.BOLETOS_TOTALES))) return bad("fNum", errText({ code: "numero_invalido" }));
-    if (!pendingId) pendingId = uid(); // el mismo ID si se reintenta: así no se duplica
-    busy = true; $("sellBtn").disabled = true; $("sellBtn").textContent = "Registrando…";
+    if (!pendingId) pendingId = uid();
+    setBusy(true);
     api("registrar", { id: pendingId, nombre: nombre, telefono: tel, numero: num, max: C.BOLETOS_TOTALES }).then(function (d) {
-      pendingId = null; loaded = true; lastSold = d.boleto;
-      render(); showSold(d.boleto);
+      pendingId = null; dudoso = false; loaded = true;
+      var b = d.boleto;
+      if (!boletos.some(function (x) { return x.numero === b.numero; })) boletos.push(b);
+      lastSold = b; render();
+      var cambio = d.repetido && (fold(b.nombre) !== fold(nombre) || digits(b.telefono) !== tel);
+      showSold(b, d.repetido ? (cambio
+        ? "Este boleto ya había quedado registrado en el intento anterior, con estos datos. Si hay que corregir algo, hazlo en la hoja de Google."
+        : "Este boleto ya había quedado registrado en el intento anterior; no se duplicó.") : "");
     }).catch(function (err) {
-      if (err.code === "clave" || err.code === "sin_clave") { askKey(errText(err)); }
-      if (err.code === "numero_ocupado" || err.code === "numero_invalido") { pendingId = null; return bad("fNum", errText(err)); }
-      if (err.code === "red" || err.code === "lento") {
-        $("sellMsg").textContent = errText(err) + " Si vuelves a presionar «Registrar», no se duplica.";
-      } else $("sellMsg").textContent = errText(err);
+      if (err.code === "cancelado") return;
+      if (err.code === "clave" || err.code === "sin_clave") { askKey(errText(err)); return; }
       render();
-    }).then(function () { busy = false; $("sellBtn").disabled = false; $("sellBtn").textContent = "Registrar boleto"; });
+      if (err.code === "numero_ocupado" || err.code === "numero_invalido") { pendingId = null; dudoso = false; return bad("fNum", errText(err)); }
+      if (dudosoErr(err)) {
+        dudoso = true;
+        $("sellMsg").textContent = errText(err) + " Vuelve a presionar «Registrar boleto»: no se duplica.";
+      } else $("sellMsg").textContent = errText(err);
+    }).then(function () {
+      setBusy(false);
+      if (lostFocus() && !$("sellForm").hidden && !$("keyDlg").open) $("sellBtn").focus();
+    });
   });
-  function showSold(b) {
+  function showSold(b, note) {
     $("sellForm").hidden = true; $("sold").hidden = false;
     var h = $("soldTicket"); h.textContent = ""; h.appendChild(ticketEl(b));
-    $("waBtn").href = waLink(b);
+    $("soldNote").hidden = !note; $("soldNote").textContent = note || "";
+    setWa($("waBtn"), b);
+    resetShareBtn($("shareBtn"));
     $("againBtn").textContent = "Otro boleto para " + firstName(b.nombre);
     $("soldTitle").focus();
     window.scrollTo({ top: $("p-vender").offsetTop - 80, behavior: reduce ? "auto" : "smooth" });
+    prefetchPng(b);
   }
   function backToForm(keepPerson) {
     $("sold").hidden = true; $("sellForm").hidden = false; $("sellMsg").textContent = "";
     $("fNum").value = "";
     if (!keepPerson) { $("fNombre").value = ""; $("fTel").value = ""; $("fNombre").focus(); }
     else $("fNum").focus();
-    pendingId = null;
+    pendingId = null; dudoso = false;
   }
   $("shareBtn").onclick = function () { if (lastSold) shareTicket(lastSold, $("shareBtn")); };
   $("againBtn").onclick = function () { backToForm(true); };
@@ -909,34 +1022,58 @@ dialog.stage::backdrop{background:var(--night)}
   function openTicket(b) {
     viewing = b;
     var h = $("tkView"); h.textContent = ""; h.appendChild(ticketEl(b));
-    $("tkWa").href = waLink(b);
+    setWa($("tkWa"), b);
+    resetShareBtn($("tkShare"));
     $("tkDlg").showModal();
+    prefetchPng(b);
   }
   $("tkShare").onclick = function () { if (viewing) shareTicket(viewing, $("tkShare")); };
   $("tkClose").onclick = function () { $("tkDlg").close(); };
   $("tkDlg").addEventListener("click", function (e) { if (e.target === $("tkDlg")) $("tkDlg").close(); });
+  $("tkDlg").addEventListener("close", function () {
+    // si la lista se volvió a dibujar mientras estaba abierto, regresar el foco a la fila del boleto
+    if (viewing && lostFocus()) { var r = $("list").querySelector('[data-n="' + viewing.numero + '"]'); (r || $("q")).focus(); }
+  });
 
   /* ---- búsqueda ---- */
-  $("q").addEventListener("input", renderList);
+  var qTimer = 0;
+  $("q").addEventListener("input", function () {
+    renderList();
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { // anunciar el resultado a lectores de pantalla, sin interrumpir cada tecla
+      var q = $("q").value.trim(), n = filteredRows().length;
+      $("qStatus").textContent = !q ? "" : n ? n + plural(n, " boleto encontrado", " boletos encontrados") : "No hay boletos que coincidan.";
+    }, 500);
+  });
   $("reloadBtn").onclick = function () { refresh(); };
 
   /* ---- clave ---- */
   function askKey(msg) {
-    $("keyIn").value = ""; $("keyMsg").textContent = msg || "";
-    if (!$("keyDlg").open) $("keyDlg").showModal();
+    $("keyMsg").textContent = msg || "";
+    if (!$("keyDlg").open) { $("keyIn").value = ""; $("keyDlg").showModal(); }
     $("keyIn").focus();
   }
-  $("keyDlg").addEventListener("cancel", function (e) { if (!clave) e.preventDefault(); });
+  function keyLocked() { return !demo && (!loaded || $("keyBtn").disabled); }
+  $("keyDlg").addEventListener("cancel", function (e) { if (keyLocked()) e.preventDefault(); });
+  $("keyDlg").addEventListener("close", function () {
+    // si el navegador lo cerró a la fuerza (p. ej. botón Atrás) y aún no hay acceso, volver a pedirla
+    if (!demo && !loaded) setTimeout(function () { askKey($("keyMsg").textContent); }, 0);
+  });
+  $("keyShow").onchange = function () { $("keyIn").type = this.checked ? "text" : "password"; $("keyIn").focus(); };
   $("keyForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var v = $("keyIn").value.trim();
-    if (v.length < 4) { $("keyMsg").textContent = "Escribe la clave completa."; return; }
+    if (v.length < 8) { $("keyMsg").textContent = "La clave tiene al menos 8 caracteres. Revísala en la pestaña «Ajustes»."; return; }
     var prev = clave; clave = v;
     $("keyBtn").disabled = true; $("keyBtn").textContent = "Revisando…"; $("keyMsg").textContent = "";
     api("lista").then(function () {
-      store.set(K_CLAVE, v); loaded = true; $("keyDlg").close(); render(); updateFoot(); $("listMsg").textContent = "";
+      store.set(K_CLAVE, v); loaded = true;
+      $("sellMsg").textContent = ""; setListMsg("");
+      $("keyDlg").close(); render(); updateFoot(); syncStage();
     }).catch(function (err) {
+      if (err.code === "cancelado") return;
       clave = prev; $("keyMsg").textContent = errText(err);
+      if (!$("keyDlg").open) askKey(errText(err));
     }).then(function () { $("keyBtn").disabled = false; $("keyBtn").textContent = "Entrar"; });
   });
   function updateFoot() {
@@ -946,7 +1083,9 @@ dialog.stage::backdrop{background:var(--night)}
   }
   $("forgetBtn").onclick = function () {
     if (!confirm("¿Cerrar sesión en este dispositivo? Tendrás que escribir la clave otra vez.")) return;
-    store.del(K_CLAVE); clave = ""; boletos = []; sorteos = []; loaded = false; render(); updateFoot(); askKey();
+    gen++; // descartar respuestas que sigan en camino
+    store.del(K_CLAVE); clave = ""; boletos = []; sorteos = []; loaded = false; setListMsg("");
+    render(); updateFoot(); askKey();
   };
   $("resetDemo").onclick = function () {
     if (!confirm("¿Borrar los boletos y ganadores de prueba de este dispositivo?")) return;
@@ -954,9 +1093,11 @@ dialog.stage::backdrop{background:var(--night)}
   };
 
   /* ================= pantalla del sorteo ================= */
-  var SLOTS = 13, HALF = 6, STEP = 0.23; // radianes entre boletos
+  var SLOTS = 13, HALF = 6, STEP = 0.23, AHEAD = 32; // STEP: radianes entre boletos
+  // fases: idle (gira lento) → spin (rápido, esperando a la hoja) → land (frena) → done → won (ganador en pantalla)
   var slots = [], strip = [], pos = 0, vel = 0, raf = 0, last = 0, phase = "idle";
-  var land = null, centerIdx = null, rehearsalWon = {}, audio = null;
+  var land = null, centerIdx = null, rehearsalWon = {}, audio = null, drawId = null;
+  function busyStage() { return phase === "spin" || phase === "land" || phase === "done"; }
 
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function eligible() {
@@ -965,16 +1106,13 @@ dialog.stage::backdrop{background:var(--night)}
   }
   function buildStrip() {
     var el = eligible();
-    if (!el.length) { strip = []; return; }
-    // al menos 48 lugares para que el cambio del ganador nunca se vea en pantalla
-    var s = [], near = Math.min(HALF, el.length - 1);
-    while (s.length < 48) {
-      var nx = shuffle(el.slice()), tries = 0;
-      // que un mismo boleto no se repita cerca de sí mismo en la unión de dos vueltas
-      while (near > 0 && tries++ < 40 && s.length && nx.slice(0, near).some(function (b) { return s.slice(-near).indexOf(b) >= 0; })) shuffle(nx);
-      s = s.concat(nx);
+    strip = [];
+    if (el.length) {
+      // una sola mezcla repetida: cada boleto queda lo más lejos posible de sus copias,
+      // y la tira tiene al menos 48 lugares para que el cambio del ganador nunca se vea
+      var p = shuffle(el.slice());
+      while (strip.length < 48) strip = strip.concat(p);
     }
-    strip = s;
     slots.forEach(function (sl) { sl._n = null; }); // volver a pintar los boletos visibles
   }
   function mod(n, m) { return ((n % m) + m) % m; }
@@ -997,11 +1135,11 @@ dialog.stage::backdrop{background:var(--night)}
     if (c !== centerIdx) { centerIdx = c; if (phase === "spin" || phase === "land") tick(); }
   }
   function loop(now) {
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    var dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
     if (phase === "idle") { pos += (reduce ? 0 : .35) * dt; }
-    else if (phase === "spin") { vel = Math.min(16, vel + 26 * dt); pos += vel * dt; }
+    else if (phase === "spin") { if (!reduce) { vel = Math.min(16, vel + 26 * dt); pos += vel * dt; } }
     else if (phase === "land") {
-      var p = Math.min(1, (now - land.t0) / land.D);
+      var p = Math.max(0, Math.min(1, (now - land.t0) / land.D));
       pos = land.p0 + land.S * (1 - Math.pow(1 - p, 3));
       if (p >= 1) { pos = land.p0 + land.S; phase = "done"; layout(); land.cb(); }
     }
@@ -1010,17 +1148,31 @@ dialog.stage::backdrop{background:var(--night)}
   }
   function startLoop() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
 
+  function coverStage(on) { // con el ganador en pantalla, lo de atrás no se puede enfocar
+    [".st-head", "#reel", "#drawBtn", ".st-opts"].forEach(function (sel) { var el = $("stage").querySelector(sel); if (el) el.inert = on; });
+  }
+  function stageControls(on) { $("exitStage").disabled = !on; $("rehearsal").disabled = !on; }
+
   function openStage() {
-    if (!loaded) { refresh(); }
+    ac(); // prepara el sonido dentro del clic (Safari lo exige)
     $("stPrize").textContent = C.PREMIO || "Sorpresa";
     var inner = $("reelIn"); inner.textContent = ""; slots = [];
     for (var i = 0; i < SLOTS; i++) { var s = document.createElement("div"); s.className = "slot"; s.appendChild(ticketEl()); inner.appendChild(s); slots.push(s); }
     rehearsalWon = {}; phase = "idle"; pos = 0; vel = 0; centerIdx = null;
     $("rehearsal").checked = false; // cada vez que se abre, empieza en modo real
-    $("win").hidden = true; $("win").classList.remove("on");
-    buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length;
+    hideWin(true); coverStage(false); stageControls(true);
+    buildStrip();
+    $("drawBtn").disabled = true; stageStatus("Cargando boletos…");
     $("stage").showModal(); startLoop();
-    $("drawBtn").focus();
+    $("exitStage").focus();
+    refresh().then(function () { // siempre con la lista más reciente
+      syncStage();
+      if (strip.length && phase === "idle" && (lostFocus() || document.activeElement === $("exitStage"))) $("drawBtn").focus();
+    });
+  }
+  function syncStage() {
+    if (!$("stage").open || phase !== "idle" || !$("win").hidden) return;
+    buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length;
   }
   function stageStatus(text, err) {
     var el = $("stStatus");
@@ -1032,82 +1184,119 @@ dialog.stage::backdrop{background:var(--night)}
     el.textContent = text; el.className = "st-status" + (err ? " err" : "");
   }
   function closeStage() {
-    if (phase === "spin" || phase === "land") return;
-    cancelAnimationFrame(raf); phase = "idle";
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-    if ($("stage").open) $("stage").close();
+    if (busyStage()) return;
+    if ($("stage").open) $("stage").close(); // el evento "close" hace la limpieza
+  }
+  function stageCleanup() {
+    cancelAnimationFrame(raf); raf = 0; phase = "idle";
+    if (fsEl()) fsExit();
+    hideWin(true); coverStage(false); stageControls(true);
     rehearsalWon = {}; render();
   }
-  $("stage").addEventListener("cancel", function (e) { e.preventDefault(); if (!$("win").hidden) hideWin(); else closeStage(); });
+  $("stage").addEventListener("cancel", function (e) { e.preventDefault(); }); // Esc se maneja abajo
+  $("stage").addEventListener("close", function () {
+    // si el navegador lo cerró a la fuerza a media rifa (p. ej. botón Atrás), se vuelve a abrir
+    if (busyStage()) { try { $("stage").showModal(); } catch (e) {} return; }
+    stageCleanup();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if ($("keyDlg").open) { if (keyLocked()) e.preventDefault(); return; }
+    if ($("stage").open) { e.preventDefault(); if (!$("win").hidden) hideWin(); else closeStage(); }
+  }, true);
   $("exitStage").onclick = closeStage;
-  $("rehearsal").onchange = function () { rehearsalWon = {}; buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length; };
-  $("fsBtn").onclick = function () {
-    var d = document.documentElement;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (d.requestFullscreen) d.requestFullscreen().catch(function () {});
-    else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+  $("rehearsal").onchange = function () {
+    if (phase !== "idle") return;
+    rehearsalWon = {}; buildStrip(); stageStatus(); $("drawBtn").disabled = !strip.length;
   };
-  document.addEventListener("fullscreenchange", function () { $("fsBtn").textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa"; });
+
+  /* pantalla completa (con prefijos para Safari) */
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsCall(fn, ctx) { if (!fn) return; try { var r = fn.call(ctx); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  function fsExit() { fsCall(document.exitFullscreen || document.webkitExitFullscreen, document); }
+  function fsEnter() { var d = document.documentElement; fsCall(d.requestFullscreen || d.webkitRequestFullscreen, d); }
+  $("fsBtn").hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  $("fsBtn").onclick = function () { if (fsEl()) fsExit(); else fsEnter(); };
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
+    document.addEventListener(ev, function () { $("fsBtn").textContent = fsEl() ? "Salir de pantalla completa" : "Pantalla completa"; });
+  });
 
   function draw() {
-    if (phase === "spin" || phase === "land") return;
+    ac(); // dentro del clic: Safari solo deja sonar si el audio arranca aquí
     hideWin(true);
-    if (!strip.length) { stageStatus(); return; }
+    if (phase !== "idle") return;
+    if (!strip.length) { stageStatus(); $("drawBtn").disabled = true; $("exitStage").focus(); return; }
     var ensayo = $("rehearsal").checked;
-    phase = "spin"; vel = Math.max(vel, .35);
-    $("drawBtn").disabled = true; $("exitStage").disabled = true; $("rehearsal").disabled = true;
+    phase = "spin"; vel = reduce ? 0 : Math.max(vel, .35);
+    $("drawBtn").disabled = true; stageControls(false);
     stageStatus("Sorteando…");
-    var t0 = performance.now();
-    var pick = ensayo
-      ? new Promise(function (r) { setTimeout(r, 400); }).then(function () {
-          var g = elegir(eligible(), []); if (g.error) throw apiErr(g.error); return { ganador: g };
-        })
-      : api("sortear");
+    var t0 = performance.now(), pick;
+    if (ensayo) {
+      pick = delay(400).then(function () {
+        var g = elegir(eligible(), []); if (g.error) throw apiErr(g.error); return { ganador: g };
+      });
+    } else {
+      if (!drawId) drawId = uid(); // el mismo ID si se reintenta: la hoja no elige a otro
+      pick = api("sortear", { id: drawId });
+    }
     pick.then(function (d) {
+      if (!ensayo) drawId = null;
       var wait = Math.max(0, (reduce ? 300 : 2600) - (performance.now() - t0));
-      setTimeout(function () { landOn(d.ganador, ensayo); }, wait);
+      setTimeout(function () { if (phase === "spin") landOn(d.ganador, ensayo); }, wait);
     }).catch(function (err) {
-      landOn(null, ensayo, err);
+      if (!ensayo && !dudosoErr(err)) drawId = null;
+      if (phase === "spin") landOn(null, ensayo, err);
     });
   }
 
   function landOn(winner, ensayo, err) {
-    var L = strip.length, ahead = reduce ? 6 : 32;
-    var T = Math.ceil(pos) + ahead;
-    if (winner) {
-      strip[mod(T, L)] = winner; // el ganador aparece justo en ese lugar, todavía fuera de vista
-      for (var j = T - HALF - 1; j <= T + HALF + 1; j++) { // y no se repite junto a sí mismo
-        if (j === T || strip[mod(j, L)].numero !== winner.numero) continue;
-        // se intercambia con uno de los lugares que están entre la pantalla y el ganador (no se ven)
-        for (var f = Math.ceil(pos) + HALF + 2; f < T - HALF - 1; f++) {
-          var o = mod(f, L);
-          if (strip[o].numero !== winner.numero) { var tmp = strip[o]; strip[o] = strip[mod(j, L)]; strip[mod(j, L)] = tmp; break; }
-        }
+    if (!winner) {
+      // error: avisar de inmediato y frenar corto ENTRE dos boletos (que no parezca que alguien ganó)
+      stageStatus(errText(err) + (dudosoErr(err) && !ensayo ? " Vuelve a presionar ¡Sortear!: si la hoja ya había elegido, saldrá ese mismo ganador." : ""), true);
+      var S0 = reduce ? 0 : (Math.ceil(pos) + Math.min(3, Math.floor(vel / 4))) - pos + .5; // si casi no giraba, frena en el siguiente hueco
+      land = { t0: last, p0: pos, S: S0, D: reduce ? 1 : Math.min(2000, Math.max(300, 3 * S0 / Math.max(vel, 1) * 1000)), cb: function () {
+        phase = "idle"; vel = 0; stageControls(true);
+        $("drawBtn").disabled = !strip.length;
+        if (err && (err.code === "clave" || err.code === "sin_clave")) { setTimeout(function () { closeStage(); askKey(errText(err)); }, 1800); return; }
+        if (lostFocus()) (strip.length ? $("drawBtn") : $("exitStage")).focus();
+      } };
+      vel = 0; phase = "land";
+      return;
+    }
+    var L = strip.length, T = Math.ceil(pos) + AHEAD;
+    strip[mod(T, L)] = winner; // el ganador aparece justo en ese lugar, todavía fuera de vista
+    for (var j = T - HALF - 1; j <= T + HALF + 1; j++) { // y no se repite junto a sí mismo
+      if (j === T || strip[mod(j, L)].numero !== winner.numero) continue;
+      // se intercambia con uno de los lugares que están entre la pantalla y el ganador (no se ven)
+      for (var f = Math.ceil(pos) + HALF + 2; f < T - HALF - 1; f++) {
+        var o = mod(f, L);
+        if (strip[o].numero !== winner.numero) { var tmp = strip[o]; strip[o] = strip[mod(j, L)]; strip[mod(j, L)] = tmp; break; }
       }
     }
     var S = T - pos, v = Math.max(vel, 1);
-    land = { t0: performance.now(), p0: pos, S: S, D: Math.min(9000, Math.max(reduce ? 400 : 4500, 3 * S / v * 1000)), cb: function () {
-      $("exitStage").disabled = false; $("rehearsal").disabled = false;
-      if (!winner) {
-        phase = "idle"; stageStatus(errText(err), true); $("drawBtn").disabled = !strip.length;
-        if (err && (err.code === "clave" || err.code === "sin_clave")) setTimeout(function () { closeStage(); askKey(errText(err)); }, 1800);
-        return;
-      }
+    // con "reducir movimiento" se pasa directo al ganador, sin animación
+    land = { t0: last, p0: pos, S: S, D: reduce ? 1 : Math.min(9000, Math.max(4500, 3 * S / v * 1000)), cb: function () {
       if (ensayo) rehearsalWon[winner.numero] = true;
       var center = slots[HALF]; center.classList.add("hit");
       fanfare();
-      setTimeout(function () { center.classList.remove("hit"); showWin(winner, ensayo, center); }, reduce ? 100 : 900);
+      setTimeout(function () {
+        center.classList.remove("hit");
+        if (!$("stage").open || phase !== "done") return;
+        showWin(winner, ensayo, center);
+      }, reduce ? 100 : 900);
     } };
     vel = 0; phase = "land";
   }
 
   function showWin(w, ensayo, fromSlot) {
+    phase = "won";
     var box = $("winTicket"); box.textContent = ""; box.appendChild(ticketEl(w));
     $("winTitle").textContent = ensayo ? "Ganador del ensayo" : "¡Tenemos ganador!";
     $("winName").textContent = w.nombre;
     var win = $("win"); win.hidden = false;
+    stageControls(true); coverStage(true);
     stageStatus(ensayo ? "Ensayo: este resultado no se guardó." : "Ganador: boleto " + pad(w.numero) + ", " + w.nombre + ".");
-    var n = eligible().length; $("againDraw").hidden = !n;
+    $("againDraw").hidden = !eligible().length;
     requestAnimationFrame(function () {
       win.classList.add("on");
       if (!reduce && fromSlot) { // el boleto "sale" del carrusel y se hace grande
@@ -1124,13 +1313,15 @@ dialog.stage::backdrop{background:var(--night)}
   }
   function hideWin(silent) {
     var win = $("win"); if (win.hidden) return;
-    win.classList.remove("on"); win.hidden = true; phase = "idle";
+    win.classList.remove("on"); win.hidden = true;
     $("winTicket").style.transform = "";
+    coverStage(false);
+    if (phase === "won") phase = "idle";
     buildStrip(); centerIdx = null;
-    if (!silent) { stageStatus(); $("drawBtn").disabled = !strip.length; $("drawBtn").focus(); }
+    if (!silent) { stageStatus(); $("drawBtn").disabled = !strip.length; (strip.length ? $("drawBtn") : $("exitStage")).focus(); }
   }
   $("drawBtn").onclick = draw;
-  $("againDraw").onclick = function () { draw(); };
+  $("againDraw").onclick = draw;
   $("closeWin").onclick = function () { hideWin(); };
   $("openStage").onclick = openStage;
   window.addEventListener("resize", function () { if ($("stage").open) layout(); });
@@ -1138,10 +1329,15 @@ dialog.stage::backdrop{background:var(--night)}
   /* ---- sonido ---- */
   function ac() {
     if (!$("sound").checked) return null;
-    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; } catch (e) { return null; }
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      return audio;
+    } catch (e) { return null; }
   }
+  $("sound").onchange = function () { if (this.checked) ac(); };
   function tone(f, t, dur, vol, type) {
-    var a = ac(); if (!a) return;
+    var a = ac(); if (!a || a.state !== "running") return;
     var o = a.createOscillator(), g = a.createGain(), s = a.currentTime + (t || 0);
     o.type = type || "sine"; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .01); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
@@ -1176,7 +1372,6 @@ dialog.stage::backdrop{background:var(--night)}
   }
 
   /* ================= inicio ================= */
-  $("when").innerHTML = "";
   if (C.FECHA_TEXTO || C.HORA) {
     var wb = document.createElement("b"); wb.className = "gold"; wb.textContent = C.FECHA_TEXTO;
     $("when").appendChild(wb);
@@ -1186,7 +1381,7 @@ dialog.stage::backdrop{background:var(--night)}
   updateFoot();
   render();
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && (demo || clave) && !$("stage").open && !busy) refresh();
+    if (!document.hidden && (demo || clave) && !$("stage").open && !$("keyDlg").open && !busy) refresh();
   });
   if (!demo && !clave) askKey(); else refresh();
 })();

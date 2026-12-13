@@ -17,18 +17,27 @@
 const HOJA_BOLETOS = 'Boletos';
 const HOJA_SORTEOS = 'Sorteos';
 const HOJA_AJUSTES = 'Ajustes';
+const CLAVE_MINIMO = 8;
 
-/* ---------- se ejecuta una vez a mano ---------- */
+/* ---------- se ejecuta a mano (se puede repetir sin perder nada) ---------- */
 function configurar() {
-  hojaBoletos_();
-  hojaSorteos_();
-  const aj = hojaAjustes_();
-  let clave = String(aj.getRange('B1').getValue()).trim();
+  crearPestana_(HOJA_BOLETOS, ['Número', 'Nombre', 'Teléfono', 'Fecha de registro', 'ID (no editar)'],
+    [90, 240, 140, 170, 120], { C: '@', D: 'dd/MM/yyyy HH:mm', E: '@' });
+  crearPestana_(HOJA_SORTEOS, ['Fecha del sorteo', 'Número', 'Nombre', 'Teléfono', 'ID (no editar)'],
+    [170, 90, 240, 140, 120], { A: 'dd/MM/yyyy HH:mm', D: '@', E: '@' });
+
+  const aj = crearAjustes_();
+  const celda = aj.getRange('B1');
+  celda.setNumberFormat('@'); // la clave siempre como texto (no se pierden ceros ni se vuelve fecha)
+  let clave = claveReal_();
   if (!clave) {
+    if (String(celda.getDisplayValue()).trim()) {
+      Logger.log('La clave que estaba en Ajustes!B1 no sirve (mínimo ' + CLAVE_MINIMO + ' caracteres y no solo números). Puse una nueva.');
+    }
     clave = claveNueva_();
-    aj.getRange('B1').setValue(clave);
+    celda.setValue(clave);
   }
-  Logger.log('¡Listo! Tu clave de acceso es: ' + clave + '  (también está en la pestaña Ajustes).');
+  Logger.log('¡Listo! Tu clave de acceso es: ' + clave + '  (también está en la pestaña Ajustes, celda B1).');
 }
 
 /* ---------- pestañas ---------- */
@@ -36,7 +45,7 @@ function libro_() {
   return SpreadsheetApp.getActiveSpreadsheet();
 }
 
-function hoja_(nombre, encabezados, anchos) {
+function crearPestana_(nombre, encabezados, anchos, formatos) {
   const ss = libro_();
   let sh = ss.getSheetByName(nombre);
   if (!sh) {
@@ -45,35 +54,37 @@ function hoja_(nombre, encabezados, anchos) {
     sh.setFrozenRows(1);
     anchos.forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
   }
+  // Formato de columnas: solo aquí (una vez), no en cada petición.
+  Object.keys(formatos).forEach(function (col) {
+    sh.getRange(col + '2:' + col).setNumberFormat(formatos[col]);
+  });
+  // La versión anterior de Sorteos tenía 4 columnas: agrega el encabezado del ID si falta.
+  if (sh.getRange(1, encabezados.length).getValue() === '') {
+    sh.getRange(1, encabezados.length).setValue(encabezados[encabezados.length - 1]).setFontWeight('bold');
+  }
   return sh;
 }
 
-function hojaBoletos_() {
-  const sh = hoja_(HOJA_BOLETOS, ['Número', 'Nombre', 'Teléfono', 'Fecha de registro', 'ID (no editar)'], [90, 240, 140, 170, 120]);
-  sh.getRange('C:C').setNumberFormat('@');            // teléfonos como texto
-  sh.getRange('D:D').setNumberFormat('dd/MM/yyyy HH:mm');
-  return sh;
-}
-
-function hojaSorteos_() {
-  const sh = hoja_(HOJA_SORTEOS, ['Fecha del sorteo', 'Número', 'Nombre', 'Teléfono'], [170, 90, 240, 140]);
-  sh.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
-  sh.getRange('D:D').setNumberFormat('@');
-  return sh;
-}
-
-function hojaAjustes_() {
+function crearAjustes_() {
   const ss = libro_();
   let sh = ss.getSheetByName(HOJA_AJUSTES);
   if (!sh) {
     sh = ss.insertSheet(HOJA_AJUSTES);
     sh.getRange('A1').setValue('Clave de acceso').setFontWeight('bold');
-    sh.getRange('A3').setValue('Esta es la clave que pide la página. Puedes cambiarla cuando quieras (mínimo 4 caracteres). No la compartas fuera del equipo.');
-    sh.getRange('A3').setFontColor('#666666');
+    sh.getRange('A3').setValue(
+      'Esta es la clave que pide la página. Puedes cambiarla cuando quieras: usa al menos ' + CLAVE_MINIMO +
+      ' letras y números (no fechas, no solo números). No importan mayúsculas o minúsculas. ' +
+      'No la compartas fuera del equipo.').setFontColor('#666666');
     sh.setColumnWidth(1, 160);
     sh.setColumnWidth(2, 160);
   }
   return sh;
+}
+
+// Las peticiones de la página NUNCA crean pestañas: si alguien renombra o borra
+// "Boletos" o "Sorteos", se avisa en vez de empezar una lista vacía.
+function pestana_(nombre) {
+  return libro_().getSheetByName(nombre);
 }
 
 /* ---------- lectura ---------- */
@@ -96,13 +107,14 @@ function boletos_(sh) {
 function sorteos_(sh) {
   const ultima = sh.getLastRow();
   if (ultima < 2) return [];
-  return sh.getRange(2, 1, ultima - 1, 4).getValues()
+  return sh.getRange(2, 1, ultima - 1, 5).getValues()
     .map(function (r) {
       return {
         fecha: r[0] instanceof Date ? r[0].toISOString() : String(r[0] || ''),
         numero: parseInt(String(r[1]).replace(/\D/g, ''), 10),
         nombre: String(r[2]).trim(),
-        telefono: String(r[3]).replace(/\D/g, '')
+        telefono: String(r[3]).replace(/\D/g, ''),
+        id: String(r[4] || '')
       };
     })
     .filter(function (s) { return s.numero > 0; });
@@ -114,18 +126,26 @@ function publico_(b) {
 
 // Agrega la lista completa a la respuesta para que la página quede al día.
 function estado_(obj) {
-  obj.boletos = boletos_(hojaBoletos_()).map(publico_);
-  obj.sorteos = sorteos_(hojaSorteos_());
+  obj.boletos = boletos_(pestana_(HOJA_BOLETOS)).map(publico_);
+  obj.sorteos = sorteos_(pestana_(HOJA_SORTEOS)).map(publico_);
   return obj;
+}
+
+// Escribe una fila al final; si la pestaña ya no tiene filas libres, agrega más.
+function agregarFila_(sh, valores) {
+  const fila = sh.getLastRow() + 1;
+  if (fila > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 500);
+  sh.getRange(fila, 1, 1, valores.length).setValues([valores]);
+  SpreadsheetApp.flush();
 }
 
 /* ---------- acciones ---------- */
 function registrar_(d) {
-  const sh = hojaBoletos_();
+  const sh = pestana_(HOJA_BOLETOS);
   const lista = boletos_(sh);
 
   // Si la página reintenta el mismo registro (por mala señal), no se duplica.
-  const id = String(d.id || '').slice(0, 40);
+  const id = limpiarId_(d.id);
   if (id) {
     const ya = lista.filter(function (b) { return b.id === id; })[0];
     if (ya) return estado_({ ok: true, boleto: publico_(ya), repetido: true });
@@ -153,27 +173,35 @@ function registrar_(d) {
   }
 
   const fecha = new Date();
-  sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([[num, nombre, tel, fecha, id]]);
-  SpreadsheetApp.flush();
+  agregarFila_(sh, [num, nombre, tel, fecha, id]);
   return estado_({
     ok: true,
     boleto: { numero: num, nombre: nombre.replace(/^'/, ''), telefono: tel, fecha: fecha.toISOString() }
   });
 }
 
-function sortear_() {
-  const lista = boletos_(hojaBoletos_());
+function sortear_(d) {
+  const shS = pestana_(HOJA_SORTEOS);
+  const hechos = sorteos_(shS);
+
+  // Si la página reintenta el mismo sorteo (se perdió la respuesta), devuelve el
+  // ganador que ya se eligió en vez de elegir y guardar otro.
+  const id = limpiarId_(d.id);
+  if (id) {
+    const ya = hechos.filter(function (s) { return s.id === id; })[0];
+    if (ya) return estado_({ ok: true, ganador: publico_(ya), repetido: true });
+  }
+
+  const lista = boletos_(pestana_(HOJA_BOLETOS));
   if (!lista.length) return { ok: false, error: 'sin_boletos' };
-  const shS = hojaSorteos_();
   const ganados = {};
-  sorteos_(shS).forEach(function (s) { ganados[s.numero] = true; });
+  hechos.forEach(function (s) { ganados[s.numero] = true; });
   const libres = lista.filter(function (b) { return !ganados[b.numero]; });
   if (!libres.length) return estado_({ ok: false, error: 'todos_ganaron' });
 
   const g = libres[Math.floor(Math.random() * libres.length)];
   const fecha = new Date();
-  shS.getRange(shS.getLastRow() + 1, 1, 1, 4).setValues([[fecha, g.numero, g.nombre, g.telefono]]);
-  SpreadsheetApp.flush();
+  agregarFila_(shS, [fecha, g.numero, limpiar_(g.nombre, 60), g.telefono, id]);
   return estado_({
     ok: true,
     ganador: { numero: g.numero, nombre: g.nombre, telefono: g.telefono, fecha: fecha.toISOString() }
@@ -194,17 +222,18 @@ function doPost(e) {
     return json_({ ok: false, error: 'error_servidor' });
   }
 
-  const real = claveReal_();
-  if (!real) return json_({ ok: false, error: 'sin_clave' });
-  if (String(d.clave || '') !== real) {
-    Utilities.sleep(800); // frena a quien intente adivinar la clave
-    return json_({ ok: false, error: 'clave' });
-  }
-
   try {
+    const real = claveReal_();
+    if (!real) return json_({ ok: false, error: 'sin_clave' });
+    if (String(d.clave || '').trim().toUpperCase() !== real.toUpperCase()) {
+      Utilities.sleep(800); // frena a quien intente adivinar la clave
+      return json_({ ok: false, error: 'clave' });
+    }
+    if (!pestana_(HOJA_BOLETOS) || !pestana_(HOJA_SORTEOS)) return json_({ ok: false, error: 'sin_hoja' });
+
     if (d.accion === 'lista') return json_(estado_({ ok: true }));
     if (d.accion === 'registrar') return conCandado_(function () { return registrar_(d); });
-    if (d.accion === 'sortear') return conCandado_(function () { return sortear_(); });
+    if (d.accion === 'sortear') return conCandado_(function () { return sortear_(d); });
     return json_({ ok: false, error: 'accion' });
   } catch (err) {
     console.error(err);
@@ -227,16 +256,25 @@ function conCandado_(fn) {
 }
 
 /* ---------- utilidades ---------- */
+// La clave válida (texto de al menos CLAVE_MINIMO caracteres y no solo números), o '' si no hay.
 function claveReal_() {
-  const v = String(hojaAjustes_().getRange('B1').getValue()).trim();
-  return v.length >= 4 ? v : '';
+  const aj = pestana_(HOJA_AJUSTES);
+  if (!aj) return '';
+  const v = String(aj.getRange('B1').getDisplayValue()).trim();
+  if (v.length < CLAVE_MINIMO || /^\d+$/.test(v)) return '';
+  return v;
 }
 
 function claveNueva_() {
   const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I para no confundir
   let c = '';
-  for (let i = 0; i < 6; i++) c += letras.charAt(Math.floor(Math.random() * letras.length));
+  for (let i = 0; i < 8; i++) c += letras.charAt(Math.floor(Math.random() * letras.length));
+  if (!/[A-Z]/.test(c)) c = 'K' + c.slice(1); // que nunca sean solo números
   return c;
+}
+
+function limpiarId_(id) {
+  return String(id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
 }
 
 function limpiar_(texto, max) {

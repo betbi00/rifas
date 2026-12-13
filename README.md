@@ -7,7 +7,7 @@ Todo queda guardado en una hoja de Google.
 - **Boletos:** lista de todos los boletos vendidos, con buscador.
 - **Sorteo:** pantalla para el proyector. Los boletos giran en un carrusel, frenan en el ganador y su boleto se hace grande. El ganador lo elige la hoja de Google al azar y queda registrado. Un boleto que ya ganó no vuelve a participar.
 
-La página pide una **clave de acceso**, porque contiene nombres y teléfonos. En pantalla los teléfonos se muestran incompletos (solo los últimos 4 dígitos).
+La página pide una **clave de acceso**, porque contiene nombres y teléfonos. En la lista y en los boletos los teléfonos se ven incompletos (solo los últimos 4 dígitos), y en la pantalla del sorteo no aparecen. Aun así, **quien tiene la clave puede descargar la lista completa con los teléfonos** (los usa el botón de WhatsApp). Compártela solo con el equipo de venta y cámbiala si se filtra (ver abajo).
 
 ---
 
@@ -43,12 +43,14 @@ Haz esto **una sola vez**, desde la computadora.
 1. En la barra de arriba del editor hay una lista de funciones: elige **configurar**.
 2. Dale **▶ Ejecutar**.
 3. Google pedirá permiso: **Revisar permisos** → elige tu cuenta → si dice "Google no ha verificado esta app", da clic en **Configuración avanzada → Ir a … (no seguro)** → **Permitir**. Es normal: el código es tuyo.
-4. Abajo aparecerá: *"¡Listo! Tu clave de acceso es: XXXXXX"*.
+4. Abajo aparecerá: *"¡Listo! Tu clave de acceso es: XXXXXXXX"*.
 
 En tu hoja ya aparecen tres pestañas nuevas:
 - **Boletos**: número, nombre, teléfono y fecha de cada boleto vendido.
 - **Sorteos**: cada ganador, con fecha y hora.
-- **Ajustes**: en la celda **B1** está la **clave de acceso**. Puedes cambiarla por otra que quieras (mínimo 4 caracteres).
+- **Ajustes**: en la celda **B1** está la **clave de acceso**. Puedes cambiarla por otra que quieras, con **al menos 8 letras y números** (no fechas ni solo números, para que nadie la adivine). No importan mayúsculas o minúsculas.
+
+> No renombres las pestañas **Boletos** ni **Sorteos**: la página las busca por nombre. Las columnas **ID (no editar)** sirven para que un boleto o un sorteo no se repitan si se va la señal.
 
 ### 4. Publica el script como aplicación web
 1. En el editor de Apps Script: botón azul **Implementar → Nueva implementación**.
@@ -99,11 +101,14 @@ Si `SCRIPT_URL` está vacío (`""`), la página funciona **en modo de prueba**:
 
 | Situación | Qué hace la página |
 | --- | --- |
-| Sin internet o señal mala | Avisa que no se pudo. Si vuelves a presionar "Registrar", **no se duplica** el boleto. |
+| Sin internet o señal mala | Avisa que no se pudo. Si vuelves a presionar "Registrar", **no se duplica** el boleto (aunque hayas corregido algo en el formulario). |
+| No se puede compartir la imagen (por ejemplo, desde el navegador de WhatsApp) | Se abre la imagen del boleto: mantenla presionada para guardarla o tómale captura. |
 | Dos personas vendiendo a la vez | La hoja atiende un registro a la vez, así que nunca se repite un número. |
 | Escriben un número que ya existe | Avisa: "El boleto 007 ya es de Ana López". |
 | Se acaban los boletos (`BOLETOS_TOTALES`) | Avisa que ya no quedan números libres. |
 | Clave equivocada o cambiada | Vuelve a pedir la clave. |
+| La clave se filtró | Escribe una nueva en **Ajustes → B1**. A todos se les pedirá otra vez. |
+| Se va la señal justo al presionar ¡Sortear! | Avisa del error. Vuelve a presionar ¡Sortear!: si la hoja ya había elegido, sale **el mismo ganador** (no se elige a otro). |
 | Me equivoqué al registrar | Corrígelo o borra la fila directamente en la pestaña **Boletos** de la hoja. La página lo verá al actualizar (↻). |
 | Hice un sorteo por error | Borra esa fila en la pestaña **Sorteos**. Ese boleto vuelve a participar. |
 

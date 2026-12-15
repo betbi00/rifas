@@ -168,6 +168,7 @@ dialog.box{border:1px solid var(--line);border-radius:26px;padding:0;width:min(9
 dialog.box::backdrop{background:rgba(3,6,14,.78)}
 .dbody{padding:24px 20px 22px}
 .dbody h2{text-align:center}
+#askText{text-align:center;margin:0 0 18px}
 .png-prev{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;margin:0 auto 14px;border-radius:12px;-webkit-touch-callout:default}
 .ok-tag{text-align:center;font-family:var(--display);font-weight:700;font-size:1.5rem;margin:0 0 12px}
 
@@ -351,6 +352,18 @@ dialog.stage::backdrop{background:var(--night)}
       <button class="btn quiet" id="pngClose" type="button">Cerrar</button>
     </div>
   </div>
+</dialog>
+
+<!-- preguntas y avisos (en lugar de las ventanitas del navegador, que algunos bloquean) -->
+<dialog class="box" id="askDlg" aria-labelledby="askTitle" aria-describedby="askText">
+  <form class="dbody" method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div class="actions col">
+      <button class="btn primary" id="askYes" type="submit" value="si"></button>
+      <button class="btn quiet" id="askNo" type="submit" value="no">Cancelar</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- pantalla del sorteo -->
@@ -538,7 +551,9 @@ dialog.stage::backdrop{background:var(--night)}
     };
   }
   function demoApi(accion, d) {
+    var mia = gen;
     return delay(500).then(function () {
+      if (mia !== gen) throw apiErr("cancelado"); // se borraron los datos de prueba mientras tanto
       var s = demoState();
       function out(o) { store.set(K_DEMO, JSON.stringify(s)); o.boletos = s.boletos.slice(); o.sorteos = s.sorteos.slice(); return o; }
       if (accion === "lista") return out({ ok: true });
@@ -824,7 +839,7 @@ dialog.stage::backdrop{background:var(--night)}
       else { resetShareBtn(btn); showPng(b, e); }
     }, function () {
       resetShareBtn(btn);
-      alert("No se pudo crear la imagen del boleto. Puedes tomarle captura de pantalla.");
+      ask({ titulo: "No se pudo crear la imagen", texto: "Puedes tomarle captura de pantalla al boleto.", si: "Entendido" });
     });
   }
   function showPng(b, e) {
@@ -907,7 +922,7 @@ dialog.stage::backdrop{background:var(--night)}
     });
     $("noWinners").hidden = sorteos.length > 0;
   }
-  function render() { renderStats(); renderList(); renderWinners(); }
+  function render() { renderStats(); renderList(); renderWinners(); updateFoot(); }
 
   function refresh() {
     var k = clave;
@@ -1079,17 +1094,62 @@ dialog.stage::backdrop{background:var(--night)}
   function updateFoot() {
     $("footInfo").textContent = demo ? "Modo de prueba: falta pegar la URL del Apps Script en config.js." : "Conectado a la hoja de Google.";
     $("forgetBtn").hidden = demo || !clave;
-    $("resetDemo").hidden = !demo;
+    // en modo de prueba el mismo botón borra todo o, si ya no hay nada, vuelve a poner los ejemplos
+    $("resetDemo").hidden = !demo || !loaded;
+    $("resetDemo").textContent = boletos.length || sorteos.length ? "Borrar datos de prueba" : "Cargar boletos de ejemplo";
   }
+
+  /* preguntas y avisos con una ventana de la página: algunos navegadores bloquean confirm() y alert() */
+  var askCb = null, askQ = [];
+  function ask(o, cb) {
+    var d = $("askDlg");
+    if (d.open) { askQ.push([o, cb]); return; } // si ya hay una pregunta abierta, esta espera su turno
+    $("askTitle").textContent = o.titulo; $("askText").textContent = o.texto || "";
+    $("askYes").textContent = o.si || "Aceptar";
+    $("askNo").hidden = !o.no; $("askNo").textContent = o.no || "";
+    askCb = cb || null; d.returnValue = "";
+    d.showModal();
+    (o.no ? $("askNo") : $("askYes")).focus(); // en preguntas, el foco empieza en la opción que no borra nada
+  }
+  $("askDlg").addEventListener("close", function () {
+    var cb = askCb, si = $("askDlg").returnValue === "si"; askCb = null;
+    if (cb && si) cb();
+    if (askQ.length) { var sig = askQ.shift(); ask(sig[0], sig[1]); }
+  });
+  var flashT = 0;
+  function flash(text) {
+    setListMsg(text, true); clearTimeout(flashT);
+    flashT = setTimeout(function () { if ($("listMsg").textContent === text) setListMsg(""); }, 6000);
+  }
+
   $("forgetBtn").onclick = function () {
-    if (!confirm("¿Cerrar sesión en este dispositivo? Tendrás que escribir la clave otra vez.")) return;
-    gen++; // descartar respuestas que sigan en camino
-    store.del(K_CLAVE); clave = ""; boletos = []; sorteos = []; loaded = false; setListMsg("");
-    render(); updateFoot(); askKey();
+    ask({ titulo: "¿Cerrar sesión?", texto: "Tendrás que escribir la clave otra vez en este dispositivo.", si: "Sí, cerrar sesión", no: "Cancelar" }, function () {
+      gen++; // descartar respuestas que sigan en camino
+      store.del(K_CLAVE); clave = ""; boletos = []; sorteos = []; loaded = false; setListMsg("");
+      render(); askKey();
+    });
   };
+  function resetDemoData(ejemplos) {
+    gen++; // lo que seguía en camino ya no cuenta
+    if (ejemplos) store.del(K_DEMO); // sin datos guardados, el modo de prueba vuelve a crear los ejemplos
+    else store.set(K_DEMO, JSON.stringify({ boletos: [], sorteos: [] }));
+    boletos = []; sorteos = []; rehearsalWon = {}; lastSold = null; pendingId = null; dudoso = false;
+    $("sold").hidden = true; $("sellForm").hidden = false; $("sellMsg").textContent = "";
+    FIELDS.forEach(function (id) { $(id).value = ""; $(id).removeAttribute("aria-invalid"); });
+    render();
+    if (lostFocus()) $("resetDemo").focus();
+    if (!ejemplos) { flash("Listo: se borraron los datos de prueba. La lista quedó vacía."); return; }
+    refresh().then(function () { if (boletos.length) flash("Listo: se cargaron " + boletos.length + " boletos de ejemplo."); });
+  }
   $("resetDemo").onclick = function () {
-    if (!confirm("¿Borrar los boletos y ganadores de prueba de este dispositivo?")) return;
-    store.del(K_DEMO); refresh();
+    if (!boletos.length && !sorteos.length) { resetDemoData(true); return; }
+    var n = boletos.length, w = sorteos.length;
+    ask({
+      titulo: "¿Borrar los datos de prueba?",
+      texto: "Se borran " + n + " " + plural(n, "boleto", "boletos") + (w ? " y " + w + " " + plural(w, "ganador", "ganadores") : "") +
+        " de prueba guardados en este dispositivo y la lista queda vacía. Esto no toca la hoja de Google.",
+      si: "Sí, borrar", no: "Cancelar"
+    }, function () { resetDemoData(false); });
   };
 
   /* ================= pantalla del sorteo ================= */
@@ -1201,6 +1261,7 @@ dialog.stage::backdrop{background:var(--night)}
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if ($("askDlg").open) return;
     if ($("keyDlg").open) { if (keyLocked()) e.preventDefault(); return; }
     if ($("stage").open) { e.preventDefault(); if (!$("win").hidden) hideWin(); else closeStage(); }
   }, true);
